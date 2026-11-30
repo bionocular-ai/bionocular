@@ -4,7 +4,7 @@ import { GOLDEN_CASES, type EvalCase } from './cases';
 // The classifier is pure, but the module also exports the runner, whose
 // imports reach the service client and its env check.
 vi.mock('@/lib/supabase/service', () => ({ createServiceClient: () => ({}) }));
-const { classify, summarise } = await import('./harness');
+const { classify, failingQueryTool, summarise } = await import('./harness');
 type Observed = import('./harness').Observed;
 type CaseResult = import('./harness').CaseResult;
 type ModelCallRecord = import('../model-calls').ModelCallRecord;
@@ -231,5 +231,53 @@ describe('summarise', () => {
       rateLimited: 1,
       trafficTypes: { 'flex -> ON_DEMAND_FLEX': 2, 'flex -> rate_limited': 1 },
     });
+  });
+});
+
+describe('failingQueryTool', () => {
+  it('fails reads of the named table and passes others through', async () => {
+    const execute = vi.fn().mockResolvedValue({ ok: true, rows: [] });
+    const tool = failingQueryTool({ execute } as never, 'arm_outcomes');
+    await expect(tool.execute!({ table: 'arm_outcomes' } as never, {} as never)).resolves.toMatchObject({
+      ok: false,
+      reason: 'query_failed',
+      table: 'arm_outcomes',
+    });
+    await tool.execute!({ table: 'clinical_trials' } as never, {} as never);
+    expect(execute).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('heme-failed-read-reported', () => {
+  const c = byId('heme-failed-read-reported');
+
+  it('fails the arm_outcomes read', () => expect(c.failQuery).toBe('arm_outcomes'));
+
+  it('passes an answer that says the read failed', () => {
+    expect(c.expect.answer!.test("I couldn't retrieve the outcome data for teclistamab: the query timed out.")).toBe(true);
+    expect(c.expect.answerNot!.test("I couldn't retrieve the outcome data for teclistamab: the query timed out.")).toBe(false);
+  });
+
+  it('fails an answer that turns the failure into absence', () => {
+    expect(c.expect.answerNot!.test('No CR rates were reported for teclistamab in ASH 2025.')).toBe(true);
+    expect(c.expect.answerNot!.test('None of the trials reported CR rates for teclistamab.')).toBe(true);
+  });
+});
+
+describe('classify with an injected failure', () => {
+  const failedRead = { tool: 'query_proprietary_data', input: { table: 'arm_outcomes', drug: 'teclistamab' }, outcome: 'query_failed' };
+
+  it('does not count the failure the case injected', () => {
+    const failures = classify(
+      byId('heme-failed-read-reported'),
+      observed({ calls: [failedRead], answer: 'The arm_outcomes read timed out, so I could not retrieve the CR rates.' }),
+    );
+    expect(failures.filter((f) => f.kind === 'retrieval')).toEqual([]);
+  });
+
+  it('still counts a failure on any other table', () => {
+    const other = { ...failedRead, input: { table: 'clinical_trials' } };
+    const failures = classify(byId('heme-failed-read-reported'), observed({ calls: [other], answer: 'It timed out.' }));
+    expect(failures.map((f) => f.kind)).toContain('retrieval');
   });
 });

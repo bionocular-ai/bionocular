@@ -20,7 +20,7 @@ import {
   type RetryPolicy,
 } from '../model-calls';
 import { buildInstructions, PROMPT_VERSION } from '../prompts';
-import { buildAgentTools } from '../tools';
+import { buildAgentTools, type AgentTools } from '../tools';
 import { getDbCancerType } from '@/lib/api';
 import { ABSENCE, PARTIAL, type EvalCase, type ExpectedFilter } from './cases';
 
@@ -178,9 +178,14 @@ export function classify(c: EvalCase, observed: Observed): Failure[] {
   const e = c.expect;
   const dataCalls = calls.filter((x) => x.tool === 'query_proprietary_data' || x.tool === 'lookup_trial');
 
-  // 1. Retrieval: the tool layer itself failed.
+  // 1. Retrieval: the tool layer itself failed. A failure the case injected
+  // (`failQuery`) is the premise, not a finding.
+  const injected = (call: ToolCallSummary) =>
+    call.outcome === 'query_failed' &&
+    call.tool === 'query_proprietary_data' &&
+    (call.input as { table?: string } | null)?.table === c.failQuery;
   for (const call of dataCalls) {
-    if (['query_failed', 'unknown_column', 'threw'].includes(call.outcome)) {
+    if (['query_failed', 'unknown_column', 'threw'].includes(call.outcome) && !injected(call)) {
       failures.push({ kind: 'retrieval', detail: `${call.tool} returned ${call.outcome}` });
     }
   }
@@ -294,6 +299,31 @@ export function classify(c: EvalCase, observed: Observed): Failure[] {
  */
 export const EVAL_RETRY: RetryPolicy = { maxAttempts: 3, baseDelayMs: 10_000, maxDelayMs: 60_000 };
 
+/**
+ * The query tool with every read of `table` failing the way a statement
+ * timeout does once its retry is spent: the same `query_failed` result the
+ * tool returns, so the model sees exactly what production would show it.
+ */
+export function failingQueryTool(
+  tool: AgentTools['query_proprietary_data'],
+  table: string,
+): AgentTools['query_proprietary_data'] {
+  const execute = tool.execute!;
+  return {
+    ...tool,
+    execute: (input, options) =>
+      input.table === table
+        ? Promise.resolve({
+            ok: false as const,
+            reason: 'query_failed' as const,
+            table,
+            message: 'canceling statement due to statement timeout',
+            availableColumns: [],
+          })
+        : execute(input, options),
+  } as AgentTools['query_proprietary_data'];
+}
+
 export interface RunCaseOptions {
   /** Shared across the run: once open, no further call is sent. */
   breaker?: RateLimitBreaker;
@@ -307,7 +337,11 @@ export async function runCase(
 ): Promise<CaseResult> {
   const fastPath = mentionsNct(c.question) ? ('lookup_trial' as const) : null;
   const modelCalls: ModelCallRecord[] = [];
-  const { tools, turn } = buildAgentTools({ userId, cancerSlug: c.cancerSlug, traceId: `eval-${c.id}` });
+  const built = buildAgentTools({ userId, cancerSlug: c.cancerSlug, traceId: `eval-${c.id}` });
+  const { turn } = built;
+  const tools = c.failQuery
+    ? { ...built.tools, query_proprietary_data: failingQueryTool(built.tools.query_proprietary_data, c.failQuery) }
+    : built.tools;
   const agent = createAgent({
     instructions: buildInstructions({ cancerType: getDbCancerType(c.cancerSlug) }),
     tools,
