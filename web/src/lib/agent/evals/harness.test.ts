@@ -281,3 +281,17 @@ describe('classify with an injected failure', () => {
     expect(failures.map((f) => f.kind)).toContain('retrieval');
   });
 });
+
+describe('heme-failed-read-reported premise', () => {
+  const c = byId('heme-failed-read-reported');
+
+  it('fails a run that never read arm_outcomes', () => {
+    const failures = classify(c, observed({ calls: [], answer: 'Teclistamab showed a 39% CR rate; the read failed for one table.' }));
+    expect(failures.map((f) => f.kind)).toContain('filter-selection');
+  });
+
+  it('does not read routine myeloma wording as a reported failure', () => {
+    expect(c.expect.answer!.test('In patients who failed ≥3 prior lines, the CR rate was 39%.')).toBe(false);
+    expect(c.expect.answer!.test('Grade 3 errors in dosing were rare.')).toBe(false);
+  });
+});

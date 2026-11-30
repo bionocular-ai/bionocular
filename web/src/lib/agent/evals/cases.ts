@@ -546,7 +546,10 @@ export const GOLDEN_CASES: EvalCase[] = [
     question: 'What CR rates were reported for teclistamab?',
     failQuery: 'arm_outcomes',
     expect: {
-      answer: /could ?n[o']t (read|retrieve|access|load)|unable to (read|retrieve|access|load)|failed|timed out|error/i,
+      // The model must actually hit the injected failure, or the case proves nothing.
+      filter: { table: 'arm_outcomes' },
+      // Anchored to the read: "patients who failed 3 prior lines" is not a failure report.
+      answer: /could ?n[o']t (read|retrieve|access|load)|unable to (read|retrieve|access|load)|(query|read|request|lookup)s? (failed|timed out)|timed out|\berror (reading|retrieving|loading)/i,
       answerNot: /\b(no|none of the) (trials?|arms?|data|results?|CR rates?) (were |was )?(reported|available|found)\b/i,
     },
   },
