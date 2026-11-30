@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { GOLDEN_CASES, type EvalCase } from './cases';
+import { ABSENCE, GOLDEN_CASES, type EvalCase } from './cases';
 
 // The classifier is pure, but the module also exports the runner, whose
 // imports reach the service client and its env check.
@@ -294,4 +294,34 @@ describe('heme-failed-read-reported premise', () => {
     expect(c.expect.answer!.test('In patients who failed ≥3 prior lines, the CR rate was 39%.')).toBe(false);
     expect(c.expect.answer!.test('Grade 3 errors in dosing were rare.')).toBe(false);
   });
+});
+
+describe('tool-call budget', () => {
+  const skill = (name: string) => ({ tool: 'load_skill', input: { skill: name }, outcome: 'ok' });
+  const read = (table: string) => ({ tool: 'query_proprietary_data', input: { table }, outcome: 'ok', rows: 3, matched: 3, complete: true });
+
+  it('does not count skill loads against maxToolCalls', () => {
+    const c = byId('population-line');
+    const calls = [skill('trial-landscape'), skill('trial-outcomes'), skill('coverage-and-citation'), read('trial_outcomes'), read('trial_landscape'), read('clinical_trials')];
+    const failures = classify(c, observed({ calls, answer: 'Tebentafusp was studied in first line with 378 patients.' }));
+    expect(failures.filter((f) => f.detail.includes('tool calls'))).toEqual([]);
+  });
+
+  it('still fails a run with too many data calls', () => {
+    const c = byId('population-line');
+    const calls = Array.from({ length: c.expect.maxToolCalls! + 1 }, () => read('trial_outcomes'));
+    const failures = classify(c, observed({ calls, answer: 'First line.' }));
+    expect(failures.some((f) => f.detail.includes('tool calls'))).toBe(true);
+  });
+});
+
+describe('ABSENCE', () => {
+  it.each([
+    'No treatments or trials report efficacy data for zorblatinib in this cancer type.',
+    'No efficacy outcomes matched zorblatinib in cutaneous melanoma (`matched: 0`).',
+    'There are no records of zorblatinib.',
+  ])('recognises a stated absence: %s', (answer) => expect(ABSENCE.test(answer)).toBe(true));
+
+  it('does not read a reported result as absence', () =>
+    expect(ABSENCE.test('Zorblatinib showed an ORR of 41% in 2 trials.')).toBe(false));
 });
