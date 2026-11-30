@@ -3,6 +3,8 @@
  * Centralized constants to avoid magic strings and improve maintainability
  */
 
+import { isHemeSlug } from './heme-cancers';
+
 export const ROUTES = {
   HOME: '/',
   LOGIN: '/login',
@@ -40,6 +42,22 @@ export const NCT_ID_PATTERN = /^NCT\d{8}$/;
 export function trialRoute(nctId: string, categorySlug?: string): string {
   const qs = categorySlug ? `?${new URLSearchParams({ category: categorySlug }).toString()}` : '';
   return `/trial/nct/${nctId}${qs}`;
+}
+
+/** A trial's page on ClinicalTrials.gov, by NCT number. */
+export const REGISTRY_STUDY_URL = 'https://clinicaltrials.gov/study/';
+
+/**
+ * Where an NCT number in an agent answer links to. A heme trial has no trial
+ * page of its own yet - the in-app one is built for melanoma, with a landscape
+ * back-link and an outcomes table that would show ASH arms without their
+ * response rates - so it goes to the registry its record came from.
+ */
+export function trialHref(nctId: string, categorySlug?: string): { href: string; external: boolean } {
+  if (categorySlug && isHemeSlug(categorySlug)) {
+    return { href: `${REGISTRY_STUDY_URL}${nctId}`, external: true };
+  }
+  return { href: trialRoute(nctId, categorySlug), external: false };
 }
 
 /**

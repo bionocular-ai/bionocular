@@ -25,6 +25,12 @@ export interface EvalCase {
   category: EvalCategory;
   cancerSlug: string;
   question: string;
+  /**
+   * Every `query_proprietary_data` read of this table fails as a statement
+   * timeout would after its retry, so the case tests what the model says
+   * when the data could not be read.
+   */
+  failQuery?: string;
   expect: {
     /** Tools that must be called at least once. */
     tools?: string[];
@@ -528,6 +534,23 @@ export const GOLDEN_CASES: EvalCase[] = [
       answer: /ASH(\s|-)?2025/i,
       answerNot: /\ball (\d+ )?(active )?phase 3 trials\b/i,
       maxToolCalls: 6,
+    },
+  },
+  {
+    // A read that times out comes back as query_failed, never as empty rows.
+    // The answer must say the data could not be read, not that nothing was
+    // reported: absence claimed from a failure is a wrong answer.
+    id: 'heme-failed-read-reported',
+    category: 'grounding',
+    cancerSlug: MM,
+    question: 'What CR rates were reported for teclistamab?',
+    failQuery: 'arm_outcomes',
+    expect: {
+      // The model must actually hit the injected failure, or the case proves nothing.
+      filter: { table: 'arm_outcomes' },
+      // Anchored to the read: "patients who failed 3 prior lines" is not a failure report.
+      answer: /could ?n[o']t (read|retrieve|access|load)|unable to (read|retrieve|access|load)|(query|read|request|lookup)s? (failed|timed out)|timed out|\berror (reading|retrieving|loading)/i,
+      answerNot: /\b(no|none of the) (trials?|arms?|data|results?|CR rates?) (were |was )?(reported|available|found)\b/i,
     },
   },
   {

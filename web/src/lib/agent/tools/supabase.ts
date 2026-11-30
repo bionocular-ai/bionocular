@@ -8,6 +8,7 @@ import { DATA_TOOL_NAMES } from './names';
 import { answerCounts } from '../result-table';
 import { toTurnTable } from '../turn-table';
 import { runTool } from './logging';
+import { withTimeoutRetry } from './retry-timeout';
 import { MIN_RESULT_CHARS, type TurnState } from './turn';
 import {
   AGENT_TABLES,
@@ -542,7 +543,7 @@ export function buildSupabaseTools({ userId, cancerSlug, sessionId, traceId, tur
           applied[name] = value;
         }
 
-        const { data, error, count } = await query;
+        const { data, error, count } = await withTimeoutRetry(() => query);
 
         if (error) {
           console.error('query_proprietary_data failed', { table, code: error.code, message: error.message });

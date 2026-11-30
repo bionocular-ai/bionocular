@@ -14,6 +14,7 @@ import {
 } from './schema';
 import { runTool } from './logging';
 import { dropEmpty, MAX_RESULT_CHARS, type AgentToolContext } from './supabase';
+import { withTimeoutRetry } from './retry-timeout';
 
 /** Enough to show every arm or curve for one trial without dumping the table. */
 const LOOKUP_ROW_LIMIT = 10;
@@ -113,7 +114,7 @@ export function buildLookupTool({ cancerSlug, traceId, turn }: AgentToolContext)
             query = applyCancerScope(query, table, dbCancerType);
             query = applyTrialKeys(query, table, [nctId]);
 
-            const { data, error, count } = await query;
+            const { data, error, count } = await withTimeoutRetry(() => query);
             if (error) {
               console.error('lookup_trial table query failed', {
                 table,
