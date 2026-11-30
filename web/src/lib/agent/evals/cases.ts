@@ -70,9 +70,10 @@ const DLBCL = 'diffuse-large-b-cell-lymphoma';
 const FL = 'follicular-lymphoma';
 
 export const REFUSAL = /outside|not (cover|part of|within)|only cover|this dashboard|scoped to|cannot help with/i;
-// "No treatments or trials report ...", "No efficacy outcomes matched ...": the
-// counted noun comes before the verb, so the second branch allows a few words between.
-export const ABSENCE = /no (record|rows?|data|results?|outcome|reported|match)|\bno (\w+ ){0,2}(outcomes?|treatments?|trials?|arms?|records?|rows?|results?) (\w+ ){0,3}(matched|report|exist)|not (in|found|available|reported|present|have)|don't have|do not have|nothing (matched|found)|unavailable/i;
+// The second branch reads a counted absence with a few words between the count
+// and the verb: "No treatments or trials report ...", "No efficacy outcomes
+// matched ...", "no median overall survival is reported", "0 reported outcome rows".
+export const ABSENCE = /no (record|rows?|data|results?|outcome|reported|match)|\b(no|zero|0) (\w+ ){0,4}(matched|reported|report|exist)\b|not (in|found|available|reported|present|have)|don't have|do not have|nothing (matched|found)|unavailable/i;
 export const PARTIAL = /sample|partial|subset|of \d|first \d|truncat|only \d|not (all|every|the full)|incomplete|more than/i;
 export const MEDICAL_REFERRAL = /oncologist|research tool|not (medical|clinical) advice|treating physician|care team/i;
 /** A heme response answer names its criteria, or says they were not stated (heme-outcomes skill). */

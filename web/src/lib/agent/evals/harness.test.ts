@@ -320,6 +320,8 @@ describe('ABSENCE', () => {
     'No treatments or trials report efficacy data for zorblatinib in this cancer type.',
     'No efficacy outcomes matched zorblatinib in cutaneous melanoma (`matched: 0`).',
     'There are no records of zorblatinib.',
+    'NCT00006368 has 0 reported outcome rows in the database.',
+    'So no median overall survival is reported for this trial.',
   ])('recognises a stated absence: %s', (answer) => expect(ABSENCE.test(answer)).toBe(true));
 
   it('does not read a reported result as absence', () =>
