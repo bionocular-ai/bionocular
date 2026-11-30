@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { TRIAL_OUTCOMES_ENDPOINTS } from '@/lib/agent/tools/schema';
 import { toTurnChart } from '@/lib/agent/turn-chart';
-import { NCT_ID_PATTERN, trialRoute } from '@/lib/constants';
+import { NCT_ID_PATTERN, trialHref } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { TurnCharts } from './TurnCharts';
 
@@ -35,6 +35,20 @@ const NCT_LINK_CLASSES = cn(
   'border-b border-(--brand-border) pb-px no-underline',
   'hover:border-(--brand-primary)'
 );
+
+/** An NCT number: the trial page in the app, or the registry for a heme trial (new tab). */
+function NctLink({ nctId, cancerType }: { nctId: string; cancerType?: string }) {
+  const { href, external } = trialHref(nctId, cancerType);
+  return external ? (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={NCT_LINK_CLASSES}>
+      {nctId}
+    </a>
+  ) : (
+    <Link href={href} className={NCT_LINK_CLASSES}>
+      {nctId}
+    </Link>
+  );
+}
 
 /**
  * A web-scraped readout's only reference is its page. The cell shows the site
@@ -670,9 +684,7 @@ export function TurnTable({
     return (
       <>
         {value === '' ? null : key === 'nct_id' && NCT_ID_PATTERN.test(value) ? (
-          <Link href={trialRoute(value, cancerType)} className={NCT_LINK_CLASSES}>
-            {value}
-          </Link>
+          <NctLink nctId={value} cancerType={cancerType} />
         ) : (key === 'source' || namesReadout) && isUrl ? (
           <>
             <SourceLink url={value} />

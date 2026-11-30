@@ -34,6 +34,11 @@ const HEME_LABELS = new Set(LABELS);
 
 export const HEME_SLUG_TO_DB: Record<string, string> = Object.fromEntries(HEME_CANCERS.map((c) => [c.slug, c.label]));
 
+/** A dashboard slug that names a heme cancer. */
+export function isHemeSlug(slug: string): boolean {
+  return Object.hasOwn(HEME_SLUG_TO_DB, slug);
+}
+
 export function isHemeCancerType(dbCancerType: string): boolean {
   return HEME_LABELS.has(dbCancerType);
 }

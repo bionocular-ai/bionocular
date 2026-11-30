@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({}) }));
 
 import { getDbCancerType } from './api';
-import { HEME_CANCERS, isHemeCancerType } from './heme-cancers';
+import { HEME_CANCERS, isHemeCancerType, isHemeSlug } from './heme-cancers';
 
 function csvFullNames(): string[] {
   const csv = readFileSync(resolve(__dirname, '../../../melanoma/resources/ash/indications.csv'), 'utf8');
@@ -39,5 +39,14 @@ describe('heme cancers', () => {
   it('isHemeCancerType is true for heme names and false for Cutaneous Melanoma', () => {
     expect(isHemeCancerType('Multiple Myeloma')).toBe(true);
     expect(isHemeCancerType('Cutaneous Melanoma')).toBe(false);
+  });
+});
+
+describe('isHemeSlug', () => {
+  it('knows heme slugs and only heme slugs', () => {
+    expect(isHemeSlug('multiple-myeloma')).toBe(true);
+    expect(isHemeSlug('cutaneous-melanoma')).toBe(false);
+    expect(isHemeSlug('')).toBe(false);
+    expect(isHemeSlug('constructor')).toBe(false);
   });
 });

@@ -1,4 +1,4 @@
-import { trialRoute } from '@/lib/constants';
+import { trialHref } from '@/lib/constants';
 import { NCT_ID_SOURCE } from './groundedness';
 
 /**
@@ -34,7 +34,7 @@ function splitOnNctIds(value: string, categorySlug: string): MdastNode[] {
     if (start > cursor) parts.push({ type: 'text', value: value.slice(cursor, start) });
     parts.push({
       type: 'link',
-      url: trialRoute(nctId, categorySlug),
+      url: trialHref(nctId, categorySlug).href,
       children: [{ type: 'text', value: nctId }],
     });
     cursor = start + nctId.length;

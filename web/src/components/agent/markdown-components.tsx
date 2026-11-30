@@ -16,6 +16,7 @@ import {
 import Link from 'next/link';
 import { Check, Copy } from 'lucide-react';
 import type { Components } from 'react-markdown';
+import { REGISTRY_STUDY_URL } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 
 /**
@@ -30,6 +31,13 @@ import { cn } from '@/lib/utils';
 
 /** Rows shown before the expander takes over. */
 const VISIBLE_ROWS = 8;
+
+/** An NCT number linked from an answer, in the app or on the registry. */
+const NCT_LINK_CLASSES = cn(
+  'font-mono text-[12px] font-medium text-(--brand-primary)',
+  'border-b border-(--brand-border) pb-px no-underline',
+  'hover:border-(--brand-primary)'
+);
 
 /**
  * ClinicalTrials.gov status tokens, rewritten for reading. Anything not listed
@@ -213,16 +221,18 @@ export function createMarkdownComponents(): Components {
     a: ({ href, children }) => {
       if (href && href.startsWith('/')) {
         return (
-          <Link
-            href={href}
-            className={cn(
-              'font-mono text-[12px] font-medium text-(--brand-primary)',
-              'border-b border-(--brand-border) pb-px no-underline',
-              'hover:border-(--brand-primary)'
-            )}
-          >
+          <Link href={href} className={NCT_LINK_CLASSES}>
             {children}
           </Link>
+        );
+      }
+      // A heme trial's NCT number, linked to the registry (see trialHref): it
+      // reads as the same identifier as an in-app one, and opens in a new tab.
+      if (href && href.startsWith(REGISTRY_STUDY_URL)) {
+        return (
+          <a href={href} target="_blank" rel="noopener noreferrer" className={NCT_LINK_CLASSES}>
+            {children}
+          </a>
         );
       }
       return (
