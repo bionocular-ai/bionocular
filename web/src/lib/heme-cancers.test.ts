@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/supabase/client', () => ({ createClient: () => ({}) }));
 
 import { getDbCancerType } from './api';
-import { HEME_CANCERS, isHemeCancerType, isHemeSlug } from './heme-cancers';
+import { HEME_CANCERS, HEME_FAMILIES, isHemeCancerType, isHemeSlug } from './heme-cancers';
 
 function csvFullNames(): string[] {
   const csv = readFileSync(resolve(__dirname, '../../../melanoma/resources/ash/indications.csv'), 'utf8');
@@ -48,5 +48,12 @@ describe('isHemeSlug', () => {
     expect(isHemeSlug('cutaneous-melanoma')).toBe(false);
     expect(isHemeSlug('')).toBe(false);
     expect(isHemeSlug('constructor')).toBe(false);
+  });
+
+  it('gives every heme cancer one of the five families, in order', () => {
+    expect(HEME_FAMILIES).toEqual(['Myeloma & plasma cell', 'Leukemias', 'Lymphomas', 'Myeloid neoplasms', 'Across diseases']);
+    expect(HEME_CANCERS.find((c) => c.slug === 'follicular-lymphoma')?.family).toBe('Lymphomas');
+    expect(HEME_CANCERS.find((c) => c.slug === 'allogeneic-transplant-gvhd')?.family).toBe('Across diseases');
+    expect(HEME_CANCERS.filter((c) => c.family === 'Lymphomas')).toHaveLength(6);
   });
 });

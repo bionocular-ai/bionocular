@@ -11,6 +11,7 @@ import {
   Database,
   ChartColumn,
 } from 'lucide-react';
+import { HEME_SLUG_TO_DB } from '@/lib/heme-cancers';
 import { SurvivalCurveIcon } from '@/components/icons/SurvivalCurveIcon';
 import { AgentAnswerIcon } from '@/components/icons/AgentAnswerIcon';
 
@@ -34,10 +35,15 @@ export const CATEGORY_SLUG_MAP: Record<string, string> = Object.fromEntries(
 );
 
 export function slugToCategory(slug: string): string {
-  return CATEGORY_SLUG_MAP[slug] || slug
+  return CATEGORY_SLUG_MAP[slug] || HEME_SLUG_TO_DB[slug] || slug
     .split('-')
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ');
+}
+
+/** Skin or heme dashboard slug. */
+export function isKnownCategorySlug(slug: string): boolean {
+  return Object.hasOwn(CATEGORY_SLUG_MAP, slug) || Object.hasOwn(HEME_SLUG_TO_DB, slug);
 }
 
 export type DashboardNavStatus = 'live' | 'upcoming';

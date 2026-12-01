@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { trialHref } from './constants';
+import { hemeAgentRedirect, trialHref } from './constants';
 
 describe('trialHref', () => {
   it('sends heme NCT links to the registry', () =>
@@ -15,4 +15,22 @@ describe('trialHref', () => {
     });
     expect(trialHref('NCT01234567')).toEqual({ href: '/trial/nct/NCT01234567', external: false });
   });
+});
+
+describe('hemeAgentRedirect', () => {
+  it.each([
+    ['/dashboard/follicular-lymphoma', '/dashboard/follicular-lymphoma/agent'],
+    ['/dashboard/follicular-lymphoma/', '/dashboard/follicular-lymphoma/agent'],
+    ['/dashboard/follicular-lymphoma/landscape', '/dashboard/follicular-lymphoma/agent'],
+    ['/dashboard/multiple-myeloma/analytics', '/dashboard/multiple-myeloma/agent'],
+  ])('%s -> %s', (from, to) => expect(hemeAgentRedirect(from)).toBe(to));
+
+  it.each([
+    '/dashboard/follicular-lymphoma/agent',
+    '/dashboard/follicular-lymphoma/agent/',
+    '/dashboard',
+    '/dashboard/cutaneous-melanoma/landscape',
+    '/dashboard/not-a-cancer/landscape',
+    '/trial/nct/NCT06097364',
+  ])('leaves %s alone', (p) => expect(hemeAgentRedirect(p)).toBeNull());
 });

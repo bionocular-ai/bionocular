@@ -18,6 +18,7 @@ import { checkGroundedness } from '@/lib/agent/groundedness';
 import { buildRunRecord, logRun } from '@/lib/agent/run';
 import { getDbCancerType } from '@/lib/api';
 import { DASHBOARD_CANCER_TYPES } from '@/lib/dashboard-constants';
+import { HEME_CANCERS } from '@/lib/heme-cancers';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -30,7 +31,7 @@ interface ChatRequestBody {
 }
 
 const VALID_CANCER_SLUGS: ReadonlySet<string> = new Set(
-  DASHBOARD_CANCER_TYPES.map((t) => t.value),
+  [...DASHBOARD_CANCER_TYPES.map((t) => t.value), ...HEME_CANCERS.map((c) => c.slug)],
 );
 
 export async function POST(req: Request) {

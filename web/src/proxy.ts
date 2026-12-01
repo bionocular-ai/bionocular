@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { hemeAgentRedirect } from '@/lib/constants'
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -54,6 +55,9 @@ export async function proxy(request: NextRequest) {
     redirectUrl.searchParams.set('callbackUrl', request.nextUrl.pathname + request.nextUrl.search)
     return NextResponse.redirect(redirectUrl)
   }
+
+  const to = hemeAgentRedirect(request.nextUrl.pathname)
+  if (to) return NextResponse.redirect(new URL(to, request.url))
 
   return supabaseResponse
 }

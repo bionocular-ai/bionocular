@@ -78,3 +78,10 @@ export function dashboardRoute(slug: string, section?: string, query?: Record<st
   const qs = query ? `?${new URLSearchParams(query).toString()}` : '';
   return `${path}${qs}`;
 }
+
+/** Where a heme dashboard path goes: heme cancers open agent-first, so every section but the agent lands there. */
+export function hemeAgentRedirect(pathname: string): string | null {
+  const [, root, slug, section] = pathname.split('/');
+  if (root !== 'dashboard' || !slug || !isHemeSlug(slug) || section === 'agent') return null;
+  return dashboardRoute(slug, 'agent');
+}

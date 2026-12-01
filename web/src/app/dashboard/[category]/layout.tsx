@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import { DashboardSidebar } from '@/components/nav/DashboardSidebar';
 import { DashboardTopNav } from '@/components/nav/DashboardTopNav';
-import { CATEGORY_SLUG_MAP } from '@/lib/dashboard-constants';
+import { isKnownCategorySlug } from '@/lib/dashboard-constants';
 
 export default async function CategoryLayout({
   children,
@@ -13,7 +13,7 @@ export default async function CategoryLayout({
 }) {
   // An unknown slug would otherwise render as an empty, made-up category.
   const { category } = await params;
-  if (!Object.hasOwn(CATEGORY_SLUG_MAP, category)) notFound();
+  if (!isKnownCategorySlug(category)) notFound();
 
   return (
     <div className="flex min-h-screen flex-col bg-(--brand-bg)">
