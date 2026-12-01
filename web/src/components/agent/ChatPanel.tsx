@@ -3,7 +3,7 @@
 import { Fragment, useState, useEffect, useRef, type ReactNode } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, type UIMessage } from 'ai';
-import { ArrowUp, Check, ChevronDown, Square, RotateCcw, FlaskConical, Activity, Layers, Newspaper, type LucideIcon } from 'lucide-react';
+import { ArrowUp, Check, ChevronDown, Square, RotateCcw, FlaskConical, Activity, Layers, Newspaper, TriangleAlert, Users, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { dashboardRoute } from '@/lib/constants';
@@ -399,8 +399,8 @@ const DEFAULT_SUGGESTIONS: Suggestion[] = [
 const HEME_SUGGESTIONS: Suggestion[] = [
   { label: 'CR rates', icon: FlaskConical, question: 'Compare CR rates across the reported arms' },
   { label: 'PFS or OS reported', icon: Activity, question: 'Which trials reported median PFS or OS?' },
-  { label: 'Grade 3+ adverse events', icon: Layers, question: 'What grade ≥3 adverse events were reported?' },
-  { label: 'Largest trial', icon: Newspaper, question: 'What did the largest trial report?' },
+  { label: 'Grade 3+ adverse events', icon: TriangleAlert, question: 'What grade ≥3 adverse events were reported?' },
+  { label: 'Largest trial', icon: Users, question: 'What did the largest trial report?' },
 ];
 
 export function suggestionsFor(slug: string): Suggestion[] {
