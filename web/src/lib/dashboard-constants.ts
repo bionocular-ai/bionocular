@@ -11,7 +11,7 @@ import {
   Database,
   ChartColumn,
 } from 'lucide-react';
-import { HEME_SLUG_TO_DB } from '@/lib/heme-cancers';
+import { HEME_SLUG_TO_DB, isHemeSlug } from '@/lib/heme-cancers';
 import { SurvivalCurveIcon } from '@/components/icons/SurvivalCurveIcon';
 import { AgentAnswerIcon } from '@/components/icons/AgentAnswerIcon';
 
@@ -90,6 +90,18 @@ export const DASHBOARD_NAV_GROUPS: DashboardNavItem[][] = [
     { key: 'regulatory',          label: 'Regulatory Timeline', icon: Landmark,  status: 'upcoming' },
   ],
 ];
+
+/** Heme cancers are agent-first: every section but the AI Agent shows as "Soon". */
+export function navGroupsFor(slug: string): DashboardNavItem[][] {
+  if (!isHemeSlug(slug)) return DASHBOARD_NAV_GROUPS;
+  return DASHBOARD_NAV_GROUPS.map((group) =>
+    group.map((item) =>
+      item.key === 'ai-agent'
+        ? item
+        : { ...item, status: 'upcoming' as const, section: undefined, children: undefined },
+    ),
+  );
+}
 
 export const DEFAULT_CANCER_TYPE_SLUG = 'cutaneous-melanoma';
 

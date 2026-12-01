@@ -5,7 +5,7 @@ import type { SyntheticEvent } from 'react';
 import Link from 'next/link';
 import { useParams, usePathname, useSearchParams } from 'next/navigation';
 import { ChevronDown, Ellipsis, Menu, PanelLeft, X } from 'lucide-react';
-import { DASHBOARD_NAV_GROUPS } from '@/lib/dashboard-constants';
+import { navGroupsFor } from '@/lib/dashboard-constants';
 import type { DashboardNavItem } from '@/lib/dashboard-constants';
 import {
   DropdownMenu,
@@ -338,7 +338,7 @@ function NavList({
       aria-label="Dashboard sections"
       {...tipHandlers}
     >
-      {DASHBOARD_NAV_GROUPS.map((group, groupIndex) => (
+      {navGroupsFor(slug).map((group, groupIndex) => (
         <div key={group[0].key} className="flex flex-col gap-px">
           {groupIndex > 0 && <div aria-hidden className="mx-4 my-2 h-px bg-(--brand-border)" />}
           {group.map((item) =>
