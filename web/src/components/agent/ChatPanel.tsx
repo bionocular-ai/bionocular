@@ -314,7 +314,12 @@ export function ChatPanel({
                     <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="max-h-[70vh] w-[26rem] overflow-y-auto">
+                {/* Capped at the room Radix measures, so the long list scrolls inside the viewport instead of running off it. */}
+                <DropdownMenuContent
+                  align="end"
+                  collisionPadding={8}
+                  className="max-h-(--radix-dropdown-menu-content-available-height) w-[26rem] overflow-y-auto"
+                >
                   <CancerMenuItems current={cancerType} />
                 </DropdownMenuContent>
               </DropdownMenu>
