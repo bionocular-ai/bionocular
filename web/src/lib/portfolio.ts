@@ -95,6 +95,28 @@ export function serializeCollapsed(state: Record<FranchiseKey, boolean>): string
   return encodeURIComponent(JSON.stringify(state));
 }
 
+export type CollapsedState = Record<FranchiseKey, boolean>;
+/** Toggles made while filtering; they live only as long as the query. */
+export type FilterOverrides = Partial<CollapsedState>;
+
+/** While filtering, every franchise is open unless toggled shut; otherwise the saved state shows. */
+export function effectiveCollapsed(saved: CollapsedState, overrides: FilterOverrides, filtering: boolean): CollapsedState {
+  return filtering ? { skin: overrides.skin ?? false, heme: overrides.heme ?? false } : saved;
+}
+
+/** A toggle while filtering changes only the overrides; otherwise it changes the saved state. */
+export function toggleCollapsed(
+  saved: CollapsedState,
+  overrides: FilterOverrides,
+  filtering: boolean,
+  key: FranchiseKey,
+): { saved: CollapsedState; overrides: FilterOverrides } {
+  const flipped = !effectiveCollapsed(saved, overrides, filtering)[key];
+  return filtering
+    ? { saved, overrides: { ...overrides, [key]: flipped } }
+    : { saved: { ...saved, [key]: flipped }, overrides };
+}
+
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
 /** Case- and diacritic-insensitive substring match, so "waldenstrom" finds "Waldenström". */

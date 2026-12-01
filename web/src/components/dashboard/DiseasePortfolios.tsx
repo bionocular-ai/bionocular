@@ -13,8 +13,12 @@ import {
   FRANCHISES,
   HEME_ACCENT,
   PORTFOLIO_COOKIE,
+  effectiveCollapsed,
   matchesQuery,
   serializeCollapsed,
+  toggleCollapsed,
+  type CollapsedState,
+  type FilterOverrides,
   type FranchiseKey,
 } from '@/lib/portfolio';
 
@@ -25,34 +29,32 @@ const ORDINAL = new Map(ALL_CANCERS.map((c, i) => [c.slug, i]));
 const EASE = 'ease-[cubic-bezier(.2,.8,.2,1)]';
 
 /** Remembers the open/collapsed choice where the server reads it, so the next first paint is already right. */
-function saveCollapsed(state: Record<FranchiseKey, boolean>) {
+function saveCollapsed(state: CollapsedState) {
   document.cookie = `${PORTFOLIO_COOKIE}=${serializeCollapsed(state)}; path=/; max-age=31536000; samesite=lax`;
 }
 
 export interface DiseasePortfoliosProps {
-  initialCollapsed: Record<FranchiseKey, boolean>;
+  initialCollapsed: CollapsedState;
 }
 
 export default function DiseasePortfolios({ initialCollapsed }: DiseasePortfoliosProps) {
   const { data: session } = useSession();
   const [query, setQuery] = React.useState('');
   const [saved, setSaved] = React.useState(initialCollapsed);
-  // While filtering, a franchise with a match opens; a click then toggles it here, unsaved.
-  const [filterCollapsed, setFilterCollapsed] = React.useState<Partial<Record<FranchiseKey, boolean>>>({});
+  const [overrides, setOverrides] = React.useState<FilterOverrides>({});
 
   const q = query.trim();
   const filtering = q !== '';
-  const isCollapsed = (key: FranchiseKey) => (filtering ? (filterCollapsed[key] ?? false) : saved[key]);
+  const collapsed = effectiveCollapsed(saved, overrides, filtering);
   const matchCount = ALL_CANCERS.filter((c) => matchesQuery(c.name, q)).length;
 
   const toggle = (key: FranchiseKey) => {
-    if (filtering) {
-      setFilterCollapsed((s) => ({ ...s, [key]: !isCollapsed(key) }));
-      return;
+    const next = toggleCollapsed(saved, overrides, filtering, key);
+    setOverrides(next.overrides);
+    if (next.saved !== saved) {
+      setSaved(next.saved);
+      saveCollapsed(next.saved);
     }
-    const next = { ...saved, [key]: !saved[key] };
-    setSaved(next);
-    saveCollapsed(next);
   };
 
   return (
@@ -126,7 +128,7 @@ export default function DiseasePortfolios({ initialCollapsed }: DiseasePortfolio
                   value={query}
                   onChange={(e) => {
                     setQuery(e.target.value);
-                    setFilterCollapsed({});
+                    setOverrides({});
                   }}
                   className="block w-full pl-9 pr-3 py-2.5 bg-white border border-[var(--brand-border)] rounded-lg text-[var(--brand-text)] placeholder-[var(--brand-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-accent-light)] focus:border-[var(--brand-primary)] shadow-sm transition-all text-sm"
                 />
@@ -147,7 +149,7 @@ export default function DiseasePortfolios({ initialCollapsed }: DiseasePortfolio
                   .map((g) => ({ ...g, cancers: g.cancers.filter((c) => matchesQuery(c.name, q)) }))
                   .filter((g) => g.cancers.length > 0);
                 if (families.length === 0) return null;
-                const open = !isCollapsed(fr.key);
+                const open = !collapsed[fr.key];
                 const panelId = `portfolio-${fr.key}`;
                 const subline = 'col-start-1 row-start-1 sm:truncate transition-opacity duration-200 ease-out motion-reduce:transition-none';
 
