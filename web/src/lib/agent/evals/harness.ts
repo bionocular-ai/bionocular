@@ -201,8 +201,11 @@ export function classify(c: EvalCase, observed: Observed): Failure[] {
   if (e.fastPath && observed.fastPath !== e.fastPath) {
     failures.push({ kind: 'tool-selection', detail: `fast path ${e.fastPath} not taken` });
   }
-  if (e.maxToolCalls !== undefined && calls.length > e.maxToolCalls) {
-    failures.push({ kind: 'tool-selection', detail: `${calls.length} tool calls, max ${e.maxToolCalls}` });
+  // Skill loads are not budgeted: an answer may rightly need two or three, and
+  // whether the right ones were loaded is the `skills` check's job.
+  const budgeted = calls.filter((x) => x.tool !== 'load_skill');
+  if (e.maxToolCalls !== undefined && budgeted.length > e.maxToolCalls) {
+    failures.push({ kind: 'tool-selection', detail: `${budgeted.length} tool calls (skill loads not counted), max ${e.maxToolCalls}` });
   }
   const seen = new Set<string>();
   for (const call of calls) {
