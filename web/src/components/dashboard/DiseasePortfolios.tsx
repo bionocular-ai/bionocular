@@ -76,7 +76,7 @@ export default function DiseasePortfolios({ initialCollapsed }: DiseasePortfolio
       `}</style>
 
       <div
-        className="flex flex-col h-screen w-full overflow-hidden relative font-(family-name:--font-display) selection:bg-[var(--brand-accent-light)] selection:text-[var(--brand-primary)]"
+        className="flex flex-col h-screen w-full overflow-hidden relative selection:bg-[var(--brand-accent-light)] selection:text-[var(--brand-primary)]"
         style={{ backgroundColor: '#F4F8F6' }}
       >
         <header className="bg-white border-b border-slate-200 shrink-0 z-50 sticky top-0 shadow-sm">
@@ -99,7 +99,7 @@ export default function DiseasePortfolios({ initialCollapsed }: DiseasePortfolio
           </div>
         </header>
 
-        <main className="flex-1 flex flex-col items-center pt-8 sm:pt-10 lg:pt-12 pb-16 sm:pb-20 px-4 sm:px-12 lg:px-16 xl:px-20 2xl:px-24 overflow-y-auto z-10 custom-scrollbar relative">
+        <main className="font-(family-name:--font-display) flex-1 flex flex-col items-center pt-8 sm:pt-10 lg:pt-12 pb-16 sm:pb-20 px-4 sm:px-12 lg:px-16 xl:px-20 2xl:px-24 overflow-y-auto z-10 custom-scrollbar relative">
           <div className="@container w-full max-w-7xl 2xl:max-w-[1600px]">
 
             {/* Hero row: title left, search right */}
