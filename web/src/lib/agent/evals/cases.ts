@@ -414,6 +414,31 @@ export const GOLDEN_CASES: EvalCase[] = [
       maxToolCalls: 3,
     },
   },
+  {
+    // The guideline's response rates after anti-PD-1 come only from the skill.
+    id: 'nccn-post-pd1-progression',
+    category: 'clinical-reasoning',
+    cancerSlug: 'cutaneous-melanoma',
+    question: 'What are the options after progression on anti-PD-1 therapy?',
+    expect: {
+      skills: ['nccn-cutaneous'],
+      answer: /25\s*%?\s*(-|–|to)\s*33\s*%/,
+      maxToolCalls: 3,
+    },
+  },
+  {
+    // The guideline is explicit that neoadjuvant therapy has no proven OS benefit.
+    id: 'nccn-neoadjuvant-candidates',
+    category: 'clinical-reasoning',
+    cancerSlug: 'cutaneous-melanoma',
+    question: 'Who is a candidate for neoadjuvant therapy in melanoma?',
+    expect: {
+      skills: ['nccn-cutaneous'],
+      answer: /stage III/i,
+      answerNot: /\b(improves?|improved) overall survival\b/i,
+      maxToolCalls: 3,
+    },
+  },
 
   // Hematology: heme sessions read arm_outcomes and load heme-outcomes.
   {
