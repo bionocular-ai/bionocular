@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { dashboardRoute } from '@/lib/constants';
+import { isHemeSlug } from '@/lib/heme-cancers';
 import { cn } from '@/lib/utils';
 
 /** Default analytics mode used by the analytics page when no `?mode` is present. */
@@ -549,7 +550,9 @@ export function DashboardSidebar() {
           // hover rail expands over the content. Overlays at z-40 and above come
           // later in the DOM and still cover it.
           'sticky top-14 z-40 hidden h-[calc(100vh-3.5rem)] shrink-0 md:block',
-          isExpanded ? 'w-64' : 'w-14',
+          // Heme rows carry a "Soon" pill beside the long labels, so their rail is wider.
+          isHemeSlug(slug) ? '[--rail-w:18.5rem]' : '[--rail-w:16rem]',
+          isExpanded ? 'w-(--rail-w)' : 'w-14',
         )}
       >
         <aside
@@ -557,7 +560,7 @@ export function DashboardSidebar() {
             'group/rail absolute inset-y-0 left-0 flex flex-col overflow-hidden',
             'border-r border-(--brand-border) bg-(--brand-bg)',
             'transition-[width,box-shadow,background-color] duration-200 ease-out motion-reduce:transition-none',
-            isExpanded ? 'w-64' : 'w-14',
+            isExpanded ? 'w-(--rail-w)' : 'w-14',
             // Floating over the page, the rail is lit rather than scrimmed: a
             // near-invisible contact shadow holds the edge and a wide, low-alpha
             // ambient one carries the lift. Both are tinted with the brand teal
@@ -565,9 +568,9 @@ export function DashboardSidebar() {
             // background into mud.
             sidebarMode === 'hover' &&
               cn(
-                'hover:w-64 hover:bg-(--brand-surface)',
+                'hover:w-(--rail-w) hover:bg-(--brand-surface)',
                 'hover:shadow-[1px_0_2px_0_rgba(27,79,101,0.05),24px_0_32px_-16px_rgba(27,79,101,0.16)]',
-                'has-focus-visible:w-64 has-focus-visible:bg-(--brand-surface)',
+                'has-focus-visible:w-(--rail-w) has-focus-visible:bg-(--brand-surface)',
                 'has-focus-visible:shadow-[1px_0_2px_0_rgba(27,79,101,0.05),24px_0_32px_-16px_rgba(27,79,101,0.16)]',
                 'delay-300 hover:delay-150 has-focus-visible:delay-0',
               ),
@@ -642,7 +645,8 @@ export function DashboardSidebar() {
         <aside
           ref={drawerRef}
           className={cn(
-            'absolute left-0 top-0 flex h-full w-72 flex-col border-r border-(--brand-border) bg-(--brand-bg) shadow-xl',
+            'absolute left-0 top-0 flex h-full flex-col border-r border-(--brand-border) bg-(--brand-bg) shadow-xl',
+            isHemeSlug(slug) ? 'w-80' : 'w-72',
             // Critically damped from the left edge, and back out the same way; a fade under reduced motion.
             'transition-[translate,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]',
             'motion-reduce:translate-x-0 motion-reduce:transition-opacity',
