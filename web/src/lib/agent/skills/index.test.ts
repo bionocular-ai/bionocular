@@ -99,7 +99,7 @@ describe('skills', () => {
 
   it('nccn-cutaneous cites its version, defers regimens to approved_therapies and flags acral BRAF', () => {
     const { body } = loadSkill('nccn-cutaneous');
-    expect(body).toContain('NCCN Melanoma: Cutaneous v3.2026');
+    expect(body).toContain('NCCN Melanoma: Cutaneous (2026)');
     expect(body).toMatch(/`approved_therapies`/);
     expect(body).toMatch(/BRAF V600 is less\s+common in acral/);
   });

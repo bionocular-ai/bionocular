@@ -7,14 +7,14 @@ description: NCCN Melanoma: Cutaneous guidance - choosing first-line therapy, op
 
 ## What this is
 
-A paraphrased summary of NCCN Melanoma: Cutaneous v3.2026: the principles
+A paraphrased summary of NCCN Melanoma: Cutaneous (2026): the principles
 pages for systemic, adjuvant and neoadjuvant therapy and the recurrence and
 metastatic pathways. It is the guideline's reasoning. Which regimens NCCN
 lists for each setting, their tier and category, and whether each is
 FDA-approved live in `approved_therapies`: for any "which regimens" question
 also load `standard-of-care` and read that table.
 
-Cite it once as "NCCN Melanoma: Cutaneous v3.2026". Attribute what it says to
+Cite it once as "NCCN Melanoma: Cutaneous (2026)". Attribute what it says to
 the guideline, never to Bionocular's data or to a trial row. Quote its numbers
 as given here.
 
