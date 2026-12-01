@@ -418,7 +418,7 @@ function CancerItem({ slug, label, current }: { slug: string; label: string; cur
   useEffect(() => {
     if (!isCurrent) return;
     const frame = requestAnimationFrame(() => {
-      ref.current?.scrollIntoView({ block: 'nearest' });
+      ref.current?.scrollIntoView({ block: 'center' });
       if (document.activeElement?.getAttribute('role') === 'menuitem') ref.current?.focus({ preventScroll: true });
     });
     return () => cancelAnimationFrame(frame);
