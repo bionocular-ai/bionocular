@@ -314,11 +314,11 @@ export function ChatPanel({
                     <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden />
                   </button>
                 </DropdownMenuTrigger>
-                {/* Capped at the room Radix measures, so the long list scrolls inside the viewport instead of running off it. */}
+                {/* Capped at the room Radix measures, so the long list scrolls inside the viewport and fits a phone's width. */}
                 <DropdownMenuContent
                   align="end"
                   collisionPadding={8}
-                  className="max-h-(--radix-dropdown-menu-content-available-height) w-[26rem] overflow-y-auto"
+                  className="max-h-(--radix-dropdown-menu-content-available-height) w-[26rem] max-w-(--radix-dropdown-menu-content-available-width) overflow-y-auto"
                 >
                   <CancerMenuItems current={cancerType} />
                 </DropdownMenuContent>
