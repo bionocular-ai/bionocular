@@ -17,8 +17,7 @@ import { pruneHistory } from '@/lib/agent/context';
 import { checkGroundedness } from '@/lib/agent/groundedness';
 import { buildRunRecord, logRun } from '@/lib/agent/run';
 import { getDbCancerType } from '@/lib/api';
-import { DASHBOARD_CANCER_TYPES } from '@/lib/dashboard-constants';
-import { HEME_CANCERS } from '@/lib/heme-cancers';
+import { isKnownCategorySlug } from '@/lib/dashboard-constants';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -29,10 +28,6 @@ interface ChatRequestBody {
   /** Dashboard category slug the chat was opened under. */
   cancerType?: string;
 }
-
-const VALID_CANCER_SLUGS: ReadonlySet<string> = new Set(
-  [...DASHBOARD_CANCER_TYPES.map((t) => t.value), ...HEME_CANCERS.map((c) => c.slug)],
-);
 
 export async function POST(req: Request) {
   const supabase = await createClient();
@@ -50,7 +45,7 @@ export async function POST(req: Request) {
 
   // Client-supplied, so it is checked against the known slugs before it reaches
   // the query builder rather than passed through.
-  if (!cancerType || !VALID_CANCER_SLUGS.has(cancerType)) {
+  if (!cancerType || !isKnownCategorySlug(cancerType)) {
     return new Response('Unknown cancer type', { status: 400 });
   }
 
