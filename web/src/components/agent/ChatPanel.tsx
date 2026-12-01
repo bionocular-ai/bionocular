@@ -410,9 +410,27 @@ export function suggestionsFor(slug: string): Suggestion[] {
 const itemClass = (selected: boolean) => cn('cursor-pointer gap-3', selected && 'font-medium text-(--brand-text)');
 
 function CancerItem({ slug, label, current }: { slug: string; label: string; current: string }) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const isCurrent = slug === current;
+  // Items mount as the menu opens. A heme cancer sits below the skin list, so the checked
+  // one scrolls into view, a frame later once Radix has capped the menu's height. Opened
+  // from the keyboard, Radix has focused the first item; arrows start from the checked one.
+  useEffect(() => {
+    if (!isCurrent) return;
+    const frame = requestAnimationFrame(() => {
+      ref.current?.scrollIntoView({ block: 'nearest' });
+      if (document.activeElement?.getAttribute('role') === 'menuitem') ref.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isCurrent]);
+
   return (
     <DropdownMenuItem asChild className={itemClass(slug === current)}>
-      <Link href={dashboardRoute(slug, 'agent')}>
+      <Link
+        href={dashboardRoute(slug, 'agent')}
+        aria-current={slug === current ? 'page' : undefined}
+        ref={ref}
+      >
         <span className="flex-1">{label}</span>
         {slug === current && <Check className="h-4 w-4 shrink-0 text-(--brand-primary)" aria-label="Selected" />}
       </Link>

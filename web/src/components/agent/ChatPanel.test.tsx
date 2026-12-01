@@ -33,5 +33,8 @@ describe('CancerMenuItems', () => {
 
   it('checks only the current cancer', () => {
     expect(html.match(/aria-label="Selected"/g)).toHaveLength(1);
+    // The menu scrolls this item into view on open.
+    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(html).toMatch(/href="\/dashboard\/follicular-lymphoma\/agent"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/dashboard\/follicular-lymphoma\/agent"/);
   });
 });
