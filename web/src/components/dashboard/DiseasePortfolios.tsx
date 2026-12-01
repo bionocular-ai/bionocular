@@ -15,6 +15,7 @@ import {
   PORTFOLIO_COOKIE,
   effectiveCollapsed,
   matchesQuery,
+  parseCollapsed,
   serializeCollapsed,
   toggleCollapsed,
   type CollapsedState,
@@ -40,7 +41,13 @@ export interface DiseasePortfoliosProps {
 export default function DiseasePortfolios({ initialCollapsed }: DiseasePortfoliosProps) {
   const { data: session } = useSession();
   const [query, setQuery] = React.useState('');
-  const [saved, setSaved] = React.useState(initialCollapsed);
+  // Back/Forward remounts from the router's cache with the first server render's prop, so the
+  // client reads the cookie itself; on first hydration both hold the same value.
+  const [saved, setSaved] = React.useState(() =>
+    typeof document === 'undefined'
+      ? initialCollapsed
+      : parseCollapsed(document.cookie.split('; ').find((c) => c.startsWith(`${PORTFOLIO_COOKIE}=`))?.slice(PORTFOLIO_COOKIE.length + 1)),
+  );
   const [overrides, setOverrides] = React.useState<FilterOverrides>({});
 
   const q = query.trim();
