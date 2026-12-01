@@ -32,13 +32,12 @@ asymptomatic disease) is not in this summary; say so rather than filling it.
 - Combination checkpoint blockade (ipilimumab + nivolumab, or nivolumab +
   relatlimab) versus anti-PD-1 alone: both can control disease durably.
   Combination brings higher response rates, PFS and OS and less need for later
-  therapy, at the cost of more frequent and more severe immune-related adverse
-  events. It is favoured for patients with good performance status where
+  therapy, but immune-related adverse events are more common and more serious. It is favoured for patients with good performance status where
   support for managing those events is available.
-- Ipilimumab + nivolumab dosing: response appears similar across the
-  FDA-approved anti-PD-1 schedules. Ipilimumab 3 mg/kg + nivolumab 1 mg/kg
-  every 3 weeks for 4 doses, then nivolumab alone, is the FDA-approved
-  regimen. CheckMate 511 compared nivolumab 3 + ipilimumab 1 against that
+- Ipilimumab + nivolumab dosing: no trial compares the FDA-approved anti-PD-1
+  schedules head to head, though response looks similar across them.
+  Ipilimumab 3 mg/kg + nivolumab 1 mg/kg every 3 weeks for 4 doses, with
+  nivolumab alone considered afterwards, is one FDA-approved regimen. CheckMate 511 compared nivolumab 3 + ipilimumab 1 against that
   regimen: fewer grade 3-5 treatment-related immune events with nivolumab 3 +
   ipilimumab 1; ORR 47.2% versus 52.8%, 3-year PFS 38% versus 43%, 3-year OS
   59% versus 61% (not powered for efficacy). The alternative dosing suits
@@ -58,8 +57,8 @@ After anti-PD-1 monotherapy:
 
 After anti-PD-1-based therapy (and BRAF/MEK if applicable), consider
 lifileucel (TIL therapy) for patients who would be candidates for high-dose
-IL-2. Patients who once benefited from BRAF/MEK may benefit from rechallenge
-after other therapy; the right interval is not defined.
+IL-2. A patient whose disease once responded to BRAF/MEK may respond again
+when it is restarted later; how long to wait before restarting is not known.
 
 After anti-PD-1 with or without ipilimumab, and/or nivolumab + relatlimab,
 and BRAF/MEK if applicable: clinical trials, T-VEC alone or T-VEC +
@@ -75,10 +74,12 @@ V600, BRAF/MEK plus a PD-1 or PD-L1 inhibitor.
 ## Adjuvant therapy after resection, by stage
 
 - Stage IIB/IIC: nivolumab or pembrolizumab (preferred, category 1).
-- Stage III (sentinel node positive, clinically positive nodes, clinical
-  satellite or in-transit disease): dabrafenib/trametinib if BRAF V600,
-  nivolumab or pembrolizumab (preferred; category 1 for clinically positive
-  nodes).
+- Stage III (microscopic satellites with a negative sentinel node, sentinel
+  node positive, clinically positive nodes, clinical satellite or in-transit
+  disease): dabrafenib/trametinib if BRAF V600, nivolumab or pembrolizumab,
+  all preferred. Category 1 for every regimen in clinically positive nodes;
+  nivolumab is also category 1 for limited resectable clinical satellite or
+  in-transit disease.
 - Local satellite or in-transit recurrence: dabrafenib/trametinib if BRAF
   V600, nivolumab or pembrolizumab; ipilimumab if already exposed to anti-PD-1.
 - Resectable nodal recurrence: dabrafenib/trametinib if BRAF V600, nivolumab
@@ -98,7 +99,8 @@ Benefits:
 - Better event-free survival with neoadjuvant single-agent anti-PD-1 than
   surgery followed by adjuvant immunotherapy, with no added surgical morbidity.
 - Major pathologic response to anti-PD-1 alone or ipilimumab 1 mg/kg +
-  nivolumab 3 mg/kg tracks durable survival, even after three doses or fewer.
+  nivolumab 3 mg/kg goes with durable survival, and it can appear after a
+  short course (three doses or fewer).
 - Can make borderline or unresectable stage III disease resectable, or reduce
   surgical morbidity (combination checkpoint blockade or BRAF/MEK).
 - May allow removal of only the index node, sparing a larger dissection and
@@ -108,7 +110,7 @@ Benefits:
 Cautions:
 - No proven overall survival benefit over upfront surgery with or without
   adjuvant therapy.
-- Radiographic response does not always match pathologic response.
+- A scan can show a different response from the one pathology finds.
 - Progression or toxicity can prevent curative surgery; monitor the nodal
   basin and bring surgery forward if disease progresses.
 - The effect of removing only the index node on relapse-free survival is
@@ -125,16 +127,19 @@ recurrence after a formal nodal dissection.
 
 Nodal recurrence: biopsy, imaging, BRAF testing if not done.
 - Resectable: neoadjuvant systemic therapy (preferred) then excision with or
-  without full dissection, or excision with full dissection if none was done.
-  Then adjuvant systemic therapy, and/or nodal radiation for selected high-risk
-  patients (category 2B), or observation.
+  without full dissection, or excision with full dissection if an earlier
+  dissection was incomplete or never done. Then adjuvant systemic therapy,
+  and/or nodal radiation (category 2B) for patients at high risk of nodal
+  recurrence (no response to, or no, neoadjuvant therapy; extracapsular
+  extension; location, number and size of nodes), or observation.
 - Unresectable: systemic therapy (preferred), and/or palliative radiation,
   intralesional T-VEC, best supportive care.
 
 Distant metastatic disease: biopsy, LDH, imaging, BRAF testing on a metastasis
 if not done, multidisciplinary review.
 - Oligometastatic: systemic therapy first (preferred if therapy-naive), then
-  imaging; resect if nothing else appears. Or metastasis-directed therapy:
+  imaging. If nothing else appears, resect or treat as widely disseminated; if
+  other disease appears, treat as widely disseminated. Or metastasis-directed therapy:
   resection, stereotactic radiation, or T-VEC/intralesional therapy. No
   evidence of disease afterwards: adjuvant therapy or observation. Residual
   disease: treat as widely disseminated.
@@ -150,8 +155,10 @@ if not done, multidisciplinary review.
   blockade.
 - Pyrexia (38.5 C or above): about 55% with BRAF/MEK, about 20% with a BRAF
   inhibitor alone; episodic, median 9 days, often starting 2-4 weeks in. Hold
-  both drugs at onset and restart at full dose once it settles; it can recur.
-  Low-dose prednisone (10 mg/day) for prolonged or refractory cases.
+  both drugs at onset and restart at full dose once it settles. It can recur on
+  re-exposure, but grade >3 episodes are uncommon (21%). Low-dose prednisone
+  (10 mg/day) for prolonged or refractory cases; antipyretics and fluids as
+  needed.
 - Checkpoint inhibitor toxicity has its own NCCN guideline, not summarised here.
 
 ## Subcutaneous forms
