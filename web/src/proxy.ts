@@ -57,7 +57,12 @@ export async function proxy(request: NextRequest) {
   }
 
   const to = hemeAgentRedirect(request.nextUrl.pathname)
-  if (to) return NextResponse.redirect(new URL(to, request.url))
+  if (to) {
+    // carry cookies getUser() just refreshed, or the redirect would drop the rotated session
+    const redirect = NextResponse.redirect(new URL(to, request.url))
+    supabaseResponse.cookies.getAll().forEach((c) => redirect.cookies.set(c))
+    return redirect
+  }
 
   return supabaseResponse
 }
