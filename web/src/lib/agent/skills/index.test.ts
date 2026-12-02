@@ -20,7 +20,9 @@ describe('skills', () => {
       // No point-in-time measurements: counts of rows, percentages of the
       // table, or dates. Those come from the database through tool results.
       expect(text).not.toMatch(/\b\d{1,3}(,\d{3})+\b/);
-      expect(text).not.toMatch(/\b\d+%/);
+      // Except the guideline summary: its figures are fixed to the NCCN
+      // version it cites, not a measurement of the database.
+      if (name !== 'nccn-cutaneous') expect(text).not.toMatch(/\b\d+%/);
       expect(text).not.toMatch(/\b20\d\d-\d\d(-\d\d)?\b/);
     }
   });
@@ -82,8 +84,24 @@ describe('skills', () => {
   // Melanoma sessions must stay as they were before heme: same skills, same order.
   it('melanoma sessions keep the original four skills in their original order', () => {
     const original = ['trial-outcomes', 'trial-landscape', 'coverage-and-citation', 'standard-of-care'];
-    expect(skillsFor('Cutaneous Melanoma')).toEqual(original);
+    expect(skillsFor('Cutaneous Melanoma')).toEqual([...original, 'nccn-cutaneous']);
     expect(skillsFor('Uveal Melanoma')).toEqual(original);
+  });
+
+  // NCCN Melanoma: Cutaneous covers acral; mucosal and uveal have other
+  // guidelines, and the Brain/CNS pages are not summarised yet.
+  it('offers nccn-cutaneous only to cutaneous and acral sessions', () => {
+    for (const type of ['Cutaneous Melanoma', 'Acral Melanoma']) expect(skillsFor(type), type).toContain('nccn-cutaneous');
+    for (const type of ['Mucosal Melanoma', 'Uveal Melanoma', 'Cutaneous Melanoma with Brain/CNS Metastasis', 'Multiple Myeloma']) {
+      expect(skillsFor(type), type).not.toContain('nccn-cutaneous');
+    }
+  });
+
+  it('nccn-cutaneous cites its version, defers regimens to approved_therapies and flags acral BRAF', () => {
+    const { body } = loadSkill('nccn-cutaneous');
+    expect(body).toContain('NCCN Melanoma: Cutaneous (2026)');
+    expect(body).toMatch(/`approved_therapies`/);
+    expect(body).toMatch(/BRAF V600 is less\s+common in acral/);
   });
 
   it('lists every skill for the system prompt, one line each', () => {

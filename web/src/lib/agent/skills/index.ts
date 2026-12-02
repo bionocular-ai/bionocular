@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { isHemeCancerType } from '@/lib/heme-cancers';
 
-export const SKILL_NAMES = ['trial-outcomes', 'trial-landscape', 'coverage-and-citation', 'standard-of-care', 'heme-outcomes'] as const;
+export const SKILL_NAMES = ['trial-outcomes', 'trial-landscape', 'coverage-and-citation', 'standard-of-care', 'heme-outcomes', 'nccn-cutaneous'] as const;
 export type SkillName = (typeof SKILL_NAMES)[number];
 
 /**
@@ -25,10 +25,19 @@ export type SkillName = (typeof SKILL_NAMES)[number];
 const HEME_SKILLS: readonly SkillName[] = ['heme-outcomes'];
 const MELANOMA_ONLY_SKILLS: readonly SkillName[] = ['trial-outcomes', 'trial-landscape', 'standard-of-care'];
 
+/**
+ * NCCN Melanoma: Cutaneous covers acral melanoma too. Mucosal and uveal have
+ * other guidelines, and Brain/CNS pages are not summarised yet.
+ */
+const CUTANEOUS_GUIDELINE_TYPES: readonly string[] = ['Cutaneous Melanoma', 'Acral Melanoma'];
+
 /** The skills a session may load, by the database cancer type it is pinned to. */
 export function skillsFor(dbCancerType: string): [SkillName, ...SkillName[]] {
   const heme = isHemeCancerType(dbCancerType);
-  return SKILL_NAMES.filter((name) => !(heme ? MELANOMA_ONLY_SKILLS : HEME_SKILLS).includes(name)) as [SkillName, ...SkillName[]];
+  return SKILL_NAMES.filter((name) => {
+    if (name === 'nccn-cutaneous') return CUTANEOUS_GUIDELINE_TYPES.includes(dbCancerType);
+    return !(heme ? MELANOMA_ONLY_SKILLS : HEME_SKILLS).includes(name);
+  }) as [SkillName, ...SkillName[]];
 }
 
 export interface Skill {
