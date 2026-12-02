@@ -23,9 +23,9 @@
   <link rel="preload" href="fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/poppins-latin-300.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/poppins-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=20261119f">
+  <link rel="stylesheet" href="styles.css?v=20261202">
   <script src="data/km-checkmate067-pfs.js?v=20261015" defer></script>
-  <script src="script.js?v=20261119c" defer></script>
+  <script src="script.js?v=20261202" defer></script>
 </head>
 <body>
 
@@ -39,12 +39,19 @@
           <div class="wrap dd-inner">
             <div class="dd-fr">
               <p class="dd-h"><b>bio</b>nocular Onco</p>
-              <button class="dd-row" id="ddSkin" type="button" aria-expanded="false" aria-controls="ddTypes">Skin Cancer &amp; Melanoma Franchise<svg class="arrow" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
-              <p class="dd-row off">Hematology Franchise<span class="soon">Coming soon</span></p>
+              <button class="dd-row" id="ddSkin" type="button" aria-expanded="false" aria-controls="ddSkinTypes">Skin Cancer &amp; Melanoma Franchise<svg class="arrow" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
+              <button class="dd-row" id="ddHeme" type="button" aria-expanded="false" aria-controls="ddHemeTypes">Hematology Franchise<svg class="arrow" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
             </div>
-            <div class="dd-types" id="ddTypes">
+            <div class="dd-types" id="ddSkinTypes">
               <div><p class="dd-g" id="ddMel" style="--i:0">Melanoma</p><ul aria-labelledby="ddMel"><li style="--i:1">Cutaneous / Metastatic Melanoma</li><li style="--i:2">Acral Melanoma</li><li style="--i:3">Mucosal Melanoma</li><li style="--i:4">Uveal Melanoma</li><li style="--i:5">Cutaneous Melanoma with Brain/CNS Metastases</li></ul></div>
               <div><p class="dd-g" id="ddNmsc" style="--i:0">Non-melanoma skin cancers</p><ul aria-labelledby="ddNmsc"><li style="--i:1">Basal Cell Carcinoma</li><li style="--i:2">Cutaneous Squamous Cell Carcinoma</li><li style="--i:3">Merkel Cell Carcinoma</li></ul></div>
+            </div>
+            <div class="dd-types" id="ddHemeTypes">
+              <div><p class="dd-g" id="ddMyel" style="--i:0">Myeloma &amp; plasma cell</p><ul aria-labelledby="ddMyel"><li style="--i:1">Multiple Myeloma</li><li style="--i:2">AL Amyloidosis</li><li style="--i:3">Smoldering Myeloma</li><li style="--i:4">Waldenström Macroglobulinemia</li></ul></div>
+              <div><p class="dd-g" id="ddLeuk" style="--i:0">Leukemias</p><ul aria-labelledby="ddLeuk"><li style="--i:1">Acute Myeloid Leukemia</li><li style="--i:2">Acute Promyelocytic Leukemia</li><li style="--i:3">Acute Lymphoblastic Leukemia</li><li style="--i:4">Chronic Lymphocytic Leukemia</li></ul></div>
+              <div><p class="dd-g" id="ddLymph" style="--i:0">Lymphomas</p><ul aria-labelledby="ddLymph"><li style="--i:1">Diffuse Large <span class="nw">B-Cell</span> Lymphoma</li><li style="--i:2">Follicular Lymphoma</li><li style="--i:3">Mantle Cell Lymphoma</li><li style="--i:4">Marginal Zone Lymphoma</li><li style="--i:5">Hodgkin Lymphoma</li><li style="--i:6"><span class="nw">T-Cell</span> Lymphoma</li></ul></div>
+              <div><p class="dd-g" id="ddMyeloid" style="--i:0">Myeloid neoplasms</p><ul aria-labelledby="ddMyeloid"><li style="--i:1">Chronic Myeloid Leukemia</li><li style="--i:2">Myelodysplastic Syndromes</li><li style="--i:3">Chronic Myelomonocytic Leukemia</li><li style="--i:4">Myelofibrosis</li><li style="--i:5">Polycythemia Vera / Essential Thrombocythemia</li></ul></div>
+              <div><p class="dd-g" id="ddAcross" style="--i:0">Across diseases</p><ul aria-labelledby="ddAcross"><li style="--i:1">Allogeneic Transplant / GVHD</li></ul></div>
             </div>
           </div>
         </div>
@@ -58,7 +65,7 @@
     <div class="sheet-sub">
       <p class="dd-h"><b>bio</b>nocular Onco</p>
       <details><summary>Skin Cancer &amp; Melanoma Franchise</summary><ul><li>Cutaneous / Metastatic Melanoma</li><li>Acral Melanoma</li><li>Mucosal Melanoma</li><li>Uveal Melanoma</li><li>Cutaneous Melanoma with Brain/CNS Metastases</li><li>Basal Cell Carcinoma</li><li>Cutaneous Squamous Cell Carcinoma</li><li>Merkel Cell Carcinoma</li></ul></details>
-      <p class="off">Hematology Franchise<span class="soon">Coming soon</span></p>
+      <details><summary>Hematology Franchise</summary><ul><li>Multiple Myeloma</li><li>AL Amyloidosis</li><li>Smoldering Myeloma</li><li>Waldenström Macroglobulinemia</li><li>Acute Myeloid Leukemia</li><li>Acute Promyelocytic Leukemia</li><li>Acute Lymphoblastic Leukemia</li><li>Chronic Lymphocytic Leukemia</li><li>Diffuse Large <span class="nw">B-Cell</span> Lymphoma</li><li>Follicular Lymphoma</li><li>Mantle Cell Lymphoma</li><li>Marginal Zone Lymphoma</li><li>Hodgkin Lymphoma</li><li><span class="nw">T-Cell</span> Lymphoma</li><li>Chronic Myeloid Leukemia</li><li>Myelodysplastic Syndromes</li><li>Chronic Myelomonocytic Leukemia</li><li>Myelofibrosis</li><li>Polycythemia Vera / Essential Thrombocythemia</li><li>Allogeneic Transplant / GVHD</li></ul></details>
     </div>
     <a href="#survival">Survival Intelligence</a><a href="#about">About</a>
     <a href="#contact">Contact</a>
@@ -83,7 +90,7 @@
       </section>
       <section class="fr" aria-labelledby="fr-heme">
         <h2 id="fr-heme">Hematology Franchise</h2>
-        <span class="soon">Coming soon</span>
+        <ul class="types"><li>Multiple Myeloma</li><li>AL Amyloidosis</li><li>Smoldering Myeloma</li><li>Waldenström Macroglobulinemia</li><li>Acute Myeloid Leukemia</li><li>Acute Promyelocytic Leukemia</li><li>Acute Lymphoblastic Leukemia</li><li>Chronic Lymphocytic Leukemia</li><li>Diffuse Large <span class="nw">B-Cell</span> Lymphoma</li><li>Follicular Lymphoma</li><li>Mantle Cell Lymphoma</li><li>Marginal Zone Lymphoma</li><li>Hodgkin Lymphoma</li><li><span class="nw">T-Cell</span> Lymphoma</li><li>Chronic Myeloid Leukemia</li><li>Myelodysplastic Syndromes</li><li>Chronic Myelomonocytic Leukemia</li><li>Myelofibrosis</li><li>Polycythemia Vera / Essential Thrombocythemia</li><li>Allogeneic Transplant / GVHD</li></ul>
       </section>
       <div class="agent">
         <h2>A dedicated AI agent for each cancer type</h2>
