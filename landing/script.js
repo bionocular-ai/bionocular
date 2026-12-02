@@ -73,14 +73,18 @@ const pillSprings = pills => {
   btn.addEventListener('click', () => toggle(!hdr.hasAttribute('data-open')));
   sheet.querySelectorAll('a').forEach(a => a.addEventListener('click', () => toggle(false)));
   // Product panel: a mouse resting on Product (after a beat) or the chevron button opens it. Clicking Product navigates and
-  // closes it. The Skin franchise row reveals its cancer types on hover, focus or tap; they stay until the panel closes.
-  const dd = document.getElementById('dd'), ddBtn = document.getElementById('ddBtn'), skin = document.getElementById('ddSkin');
+  // closes it. A franchise row reveals its cancer types on hover, focus or tap; they stay until another row takes over or the panel closes.
+  const dd = document.getElementById('dd'), ddBtn = document.getElementById('ddBtn'), rows = dd.querySelectorAll('.dd-row');
   let ddTimer;
-  const showTypes = on => { dd.toggleAttribute('data-types', on); skin.setAttribute('aria-expanded', on); };
+  const showTypes = row => rows.forEach(r => {
+    r.setAttribute('aria-expanded', r === row);
+    document.getElementById(r.getAttribute('aria-controls')).toggleAttribute('data-on', r === row);
+  });
   const ddSet = open => {
     clearTimeout(ddTimer);
+    // A fresh panel starts with no franchise picked. Closing keeps the pick, so the panel folds away at the height it had.
+    if (open && !dd.hasAttribute('data-open')) showTypes(null);
     dd.toggleAttribute('data-open', open); hdr.toggleAttribute('data-dd', open); ddBtn.setAttribute('aria-expanded', open);
-    if (!open) showTypes(false);
   };
   // Like Apple's bar, the hover region is the whole header, panel included: the pointer can cross the bar's empty space on its
   // way down to the panel. Leaving the header closes it; resting on another bar item closes it, passing over one does not.
@@ -95,7 +99,17 @@ const pillSprings = pills => {
   });
   dd.querySelector('a').addEventListener('click', () => ddSet(false));
   ddBtn.addEventListener('click', () => ddSet(!dd.hasAttribute('data-open')));
-  ['pointerenter', 'focus', 'click'].forEach(t => skin.addEventListener(t, () => showTypes(true)));
+  // With one franchise's types showing, the pointer must rest on the other row to switch: passing over it on the way to the
+  // list beside it does not.
+  let typesTimer;
+  rows.forEach(row => {
+    row.addEventListener('pointerenter', mouse(() => {
+      clearTimeout(typesTimer);
+      typesTimer = setTimeout(() => showTypes(row), dd.querySelector('.dd-row[aria-expanded="true"]') ? 150 : 0);
+    }));
+    row.addEventListener('pointerleave', mouse(() => clearTimeout(typesTimer)));
+    ['focus', 'click'].forEach(t => row.addEventListener(t, () => { clearTimeout(typesTimer); showTypes(row); }));
+  });
   dd.addEventListener('focusout', e => { if (!dd.contains(e.relatedTarget)) ddSet(false); });
   addEventListener('keydown', e => {
     if (e.key === 'Escape' && dd.hasAttribute('data-open')) {
