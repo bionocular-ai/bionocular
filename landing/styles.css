@@ -99,7 +99,7 @@ a { color: inherit; }
 .dd-types :is(li, .dd-g) { opacity: 0; translate: -6px 0; transition: opacity .15s, translate .15s; }
 .dd-types li { padding: .4rem 0; font-size: .9375rem; line-height: 1.35; letter-spacing: 0; color: var(--text); }
 .dd[data-types] .dd-types :is(li, .dd-g) { opacity: 1; translate: none; transition: opacity .25s ease-out calc(var(--i) * 25ms), translate .4s var(--settle) calc(var(--i) * 25ms); }
-@media (max-width: 1199px) { .dd-types { grid-template-columns: max-content; } } /* one column when two would overflow */
+@media (max-width: 1365px) { .dd-types { grid-template-columns: max-content; } } /* one column when two would overflow */
 .nav-scrim { position: fixed; inset: 0; z-index: 49; background: rgba(16,43,54,.12); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
 .site-header[data-dd] + .nav-scrim { opacity: 1; visibility: visible; transition: opacity .3s ease-out, visibility 0s; }
 /* In the phone sheet the franchises sit indented under Product, the cancer types folded away. */
