@@ -3,14 +3,18 @@
 import { Fragment, useState, useEffect, useRef, type ReactNode } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, type UIMessage } from 'ai';
-import { ArrowUp, Check, ChevronDown, Square, RotateCcw, FlaskConical, Activity, Layers, Newspaper, type LucideIcon } from 'lucide-react';
+import { ArrowUp, Check, ChevronDown, Square, RotateCcw, FlaskConical, Activity, Layers, Newspaper, TriangleAlert, Users, type LucideIcon } from 'lucide-react';
+import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { dashboardRoute } from '@/lib/constants';
+import { HEME_CANCERS, isHemeSlug } from '@/lib/heme-cancers';
 import { agentFeedbackApi, type FeedbackRating } from '@/lib/api';
 import { DASHBOARD_CANCER_TYPES, slugToCategory } from '@/lib/dashboard-constants';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
@@ -293,9 +297,6 @@ export function ChatPanel({
               )}
             />
             <div className="flex items-center justify-end gap-1">
-              {/* ponytail: placeholder for the demo film, picking an item only closes
-                  the menu. Making it real means deciding whether a switch navigates
-                  or rescopes the chat. */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
@@ -313,26 +314,13 @@ export function ChatPanel({
                     <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-[26rem]">
-                  {DASHBOARD_CANCER_TYPES.map(({ value, label }, i) => (
-                    <Fragment key={value}>
-                      {/* Melanomas first, then the other skin cancers. */}
-                      {i > 0 &&
-                        DASHBOARD_CANCER_TYPES[i - 1].value.includes('melanoma') &&
-                        !value.includes('melanoma') && <DropdownMenuSeparator />}
-                      <DropdownMenuItem
-                        className={cn(
-                          'cursor-pointer gap-3',
-                          value === cancerType && 'font-medium text-(--brand-text)'
-                        )}
-                      >
-                        <span className="flex-1">{label}</span>
-                        {value === cancerType && (
-                          <Check className="h-4 w-4 shrink-0 text-(--brand-primary)" aria-label="Selected" />
-                        )}
-                      </DropdownMenuItem>
-                    </Fragment>
-                  ))}
+                {/* Capped at the room Radix measures, so the long list scrolls inside the viewport and fits a phone's width. */}
+                <DropdownMenuContent
+                  align="end"
+                  collisionPadding={8}
+                  className="max-h-(--radix-dropdown-menu-content-available-height) w-[26rem] max-w-(--radix-dropdown-menu-content-available-width) overflow-y-auto"
+                >
+                  <CancerMenuItems current={cancerType} />
                 </DropdownMenuContent>
               </DropdownMenu>
               {isBusy ? (
@@ -365,7 +353,7 @@ export function ChatPanel({
           </div>
           {isEmpty && (
             <Suggestions
-              examples={suggestions}
+              examples={suggestions ?? suggestionsFor(cancerType)}
               onPick={(q) => {
                 setInput(q);
                 textareaRef.current?.focus();
@@ -405,6 +393,73 @@ const DEFAULT_SUGGESTIONS: Suggestion[] = [
     question: 'What is the most recent news coverage we have?',
   },
 ];
+
+// Heme abstracts are ASH 2025 arms: every question asks for what arms report,
+// nothing a small cancer (CMML, APL, MZL: 4-7 abstracts) may lack.
+const HEME_SUGGESTIONS: Suggestion[] = [
+  { label: 'CR rates', icon: FlaskConical, question: 'Compare CR rates across the reported arms' },
+  { label: 'PFS or OS reported', icon: Activity, question: 'Which trials reported median PFS or OS?' },
+  { label: 'Grade 3+ adverse events', icon: TriangleAlert, question: 'What grade ≥3 adverse events were reported?' },
+  { label: 'Largest trial', icon: Users, question: 'What did the largest trial report?' },
+];
+
+export function suggestionsFor(slug: string): Suggestion[] {
+  return isHemeSlug(slug) ? HEME_SUGGESTIONS : DEFAULT_SUGGESTIONS;
+}
+
+const itemClass = (selected: boolean) => cn('cursor-pointer gap-3', selected && 'font-medium text-(--brand-text)');
+
+function CancerItem({ slug, label, current }: { slug: string; label: string; current: string }) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const isCurrent = slug === current;
+  // Items mount as the menu opens. A heme cancer sits below the skin list, so the checked
+  // one scrolls into view, a frame later once Radix has capped the menu's height. Opened
+  // from the keyboard, Radix has focused the first item; arrows start from the checked one.
+  useEffect(() => {
+    if (!isCurrent) return;
+    const frame = requestAnimationFrame(() => {
+      ref.current?.scrollIntoView({ block: 'center' });
+      if (document.activeElement?.getAttribute('role') === 'menuitem') ref.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isCurrent]);
+
+  return (
+    <DropdownMenuItem asChild className={itemClass(slug === current)}>
+      <Link
+        href={dashboardRoute(slug, 'agent')}
+        aria-current={slug === current ? 'page' : undefined}
+        ref={ref}
+      >
+        <span className="flex-1">{label}</span>
+        {slug === current && <Check className="h-4 w-4 shrink-0 text-(--brand-primary)" aria-label="Selected" />}
+      </Link>
+    </DropdownMenuItem>
+  );
+}
+
+/** Every cancer's agent page; picking one navigates there. */
+export function CancerMenuItems({ current }: { current: string }) {
+  return (
+    <>
+      <DropdownMenuLabel>Skin Cancer &amp; Melanoma</DropdownMenuLabel>
+      {DASHBOARD_CANCER_TYPES.map(({ value, label }, i) => (
+        <Fragment key={value}>
+          {/* Melanomas first, then the other skin cancers. */}
+          {i > 0 && DASHBOARD_CANCER_TYPES[i - 1].value.includes('melanoma') && !value.includes('melanoma') && (
+            <DropdownMenuSeparator />
+          )}
+          <CancerItem slug={value} label={label} current={current} />
+        </Fragment>
+      ))}
+      <DropdownMenuSeparator />
+      <DropdownMenuLabel>Hematology</DropdownMenuLabel>
+      {HEME_CANCERS.map(({ slug, label }) => (
+        <CancerItem key={slug} slug={slug} label={label} current={current} />
+      ))}
+    </>
+  );
+}
 
 function Suggestions({ examples = DEFAULT_SUGGESTIONS, onPick }: { examples?: Suggestion[]; onPick: (q: string) => void }) {
   return (

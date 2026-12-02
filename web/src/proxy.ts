@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { hemeAgentRedirect } from '@/lib/constants'
 
 export async function proxy(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -53,6 +54,14 @@ export async function proxy(request: NextRequest) {
     const redirectUrl = new URL('/login', request.url)
     redirectUrl.searchParams.set('callbackUrl', request.nextUrl.pathname + request.nextUrl.search)
     return NextResponse.redirect(redirectUrl)
+  }
+
+  const to = hemeAgentRedirect(request.nextUrl.pathname)
+  if (to) {
+    // carry cookies getUser() just refreshed, or the redirect would drop the rotated session
+    const redirect = NextResponse.redirect(new URL(to, request.url))
+    supabaseResponse.cookies.getAll().forEach((c) => redirect.cookies.set(c))
+    return redirect
   }
 
   return supabaseResponse
