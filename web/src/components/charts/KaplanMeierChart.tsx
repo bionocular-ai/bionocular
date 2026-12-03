@@ -58,7 +58,7 @@ export const SERIES_DASH = [undefined, '6 4'];
 /**
  * Series color per curve id, given each endpoint's curves. An arm keeps one
  * color across endpoints so its OS and PFS curves read as the same arm. The arm
- * is publication + arm name: comparison_label is usually a per-figure index that
+ * is publication + arm name: comparison_label is the figure panel (Fig 1A), which
  * differs between endpoints. Same-named arms within one endpoint (two cohorts)
  * pair up across endpoints in order.
  */

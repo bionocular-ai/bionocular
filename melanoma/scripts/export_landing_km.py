@@ -21,8 +21,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "landing" / "data" / "km-checkmate067-pfs.js"
 
 MAIN_NCT = "NCT01844505"
-MAIN_REF_PREFIX = "N Engl J Med 2019"
-MAIN_COMPARISON = "02"
+# CheckMate 067 6.5-year PFS (N Engl J Med 2019, Fig 1B), by its digitizer folder.
+MAIN_FOLDER = "Batch-I_25_02"
 MAIN_ARMS = ("nivolumab_plus_ipilimumab", "nivolumab", "ipilimumab")
 # The faint "Scale" curves: one PFS twin each from four other trials.
 BG_ARMS = {
@@ -51,10 +51,7 @@ def build(rows: list[dict[str, Any]]) -> dict[str, Any]:
     main_rows = [
         r
         for r in rows
-        if r["nct_id"] == MAIN_NCT
-        and r["reference"].startswith(MAIN_REF_PREFIX)
-        and r["comparison_label"] == MAIN_COMPARISON
-        and arm_key(r) in MAIN_ARMS
+        if r["id"].startswith(f"{MAIN_FOLDER}_") and arm_key(r) in MAIN_ARMS
     ]
     main = {arm_key(r): pick(r) for r in main_rows}
     bg: list[dict[str, Any]] = []
@@ -82,7 +79,7 @@ def main() -> None:
     client = create_client(url, key)
     rows = (
         client.table("km_curves")
-        .select("id,nct_id,reference,comparison_label,endpoint,twin_coords")
+        .select("id,nct_id,endpoint,twin_coords")
         .in_("endpoint", list(PFS))
         .in_("nct_id", [MAIN_NCT, *BG_ARMS])
         .execute()

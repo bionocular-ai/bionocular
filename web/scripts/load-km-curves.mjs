@@ -192,7 +192,8 @@ async function buildFolder(folder) {
       publication_id,
       nct_id,
       cancer_type,
-      comparison_label: cohort,
+      // meta.yaml `figure` is the paper's panel ("Fig 2A"); the folder suffix is only an index.
+      comparison_label: meta.figure ?? cohort,
       // meta.yaml `label` is the publication's arm wording; `name` is the digitizer key used for files and ids.
       arm_name: arm.label ?? arm.name,
       endpoint,
