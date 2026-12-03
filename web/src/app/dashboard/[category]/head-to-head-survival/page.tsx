@@ -32,7 +32,6 @@ import { slugToCategory } from '@/lib/dashboard-constants';
 import { cn } from '@/lib/utils';
 import { kmCurvesApi, type KmCurveRow, type KmPoint } from '@/lib/api';
 import { describeKmSelection } from '@/lib/km-agent';
-import { formatArmName } from '@/lib/utils/arm-name';
 import KaplanMeierChart, { armColors, SERIES_DASH, Swatch } from '@/components/charts/KaplanMeierChart';
 import { SurvivalCurveIcon } from '@/components/icons/SurvivalCurveIcon';
 
@@ -236,7 +235,7 @@ function useKmPanel(allCurves: KmCurveRow[], endpoints: string[], linkedNctId: s
     const [cmp, ref] = medA >= medB ? [a, b] : [b, a];
     const hr = computeApproxHR(cmp, ref);
     if (hr == null) return null;
-    return { value: hr, cmpName: formatArmName(cmp.arm_name), refName: formatArmName(ref.arm_name) };
+    return { value: hr, cmpName: cmp.arm_name, refName: ref.arm_name };
   }, [visibleCurves]);
 
   const toggleId = (id: string) => {
@@ -360,7 +359,7 @@ function KmFilters({ panel, endpoints, taken }: { panel: KmPanel; endpoints: str
                     onCheckedChange={() => toggleId(c.id)}
                     onSelect={(e) => e.preventDefault()}
                   >
-                    {formatArmName(c.arm_name)}
+                    {c.arm_name}
                   </DropdownMenuCheckboxItem>
                 ))}
               </React.Fragment>
@@ -469,7 +468,7 @@ function KmResults({ panels, isLoading }: { panels: KmPanel[]; isLoading: boolea
                   <TableCell className="font-medium text-(--brand-text)">
                     <span className="inline-flex items-center gap-2.5">
                       <Swatch color={colors.get(c.id)!} dash={dash} />
-                      {formatArmName(c.arm_name)}
+                      {c.arm_name}
                     </span>
                   </TableCell>
                   <TableCell className="tabular-nums">{fmt(c.published_median, 'm')}</TableCell>
@@ -567,7 +566,7 @@ export default function HeadToHeadEfficacyPage() {
         noun="curve"
         emptyHint="Pick treatment arms to ask about their curves, or ask anything about this indication."
         selected={panels.flatMap((p) =>
-          p.visibleCurves.map((c) => ({ key: c.id, label: formatArmName(c.arm_name), detail: `${p.endpoint} · ${comparisonLabel(c)}` }))
+          p.visibleCurves.map((c) => ({ key: c.id, label: c.arm_name, detail: `${p.endpoint} · ${comparisonLabel(c)}` }))
         )}
         contextPrefix={panels
           .filter((p) => p.visibleCurves.length)

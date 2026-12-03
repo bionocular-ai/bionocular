@@ -13,7 +13,6 @@ import {
 } from 'recharts';
 import type { NameType, ValueType } from 'recharts/types/component/DefaultTooltipContent';
 import type { KmCurveRow } from '@/lib/api';
-import { formatArmName } from '@/lib/utils/arm-name';
 
 // Series palette — mirrors the dashboard TREATMENT_COLORS ordering.
 const CURVE_COLORS = [
@@ -167,7 +166,7 @@ export default function KaplanMeierChart({ series }: KaplanMeierChartProps) {
   const colors = useMemo(() => armColors(series.map((s) => s.curves)), [series]);
   const drawn = series.map((s, i) => ({ ...s, dash: SERIES_DASH[i] })).filter((s) => s.curves.length);
   const tooltipRows = drawn.flatMap((s) => s.curves.map((c) => ({
-    id: c.id, endpoint: s.endpoint, arm: formatArmName(c.arm_name), color: colors.get(c.id)!, dash: s.dash,
+    id: c.id, endpoint: s.endpoint, arm: c.arm_name, color: colors.get(c.id)!, dash: s.dash,
   })));
 
   if (curves.length === 0) {
@@ -236,7 +235,7 @@ export default function KaplanMeierChart({ series }: KaplanMeierChartProps) {
             key={c.id}
             type="stepAfter"
             dataKey={c.id}
-            name={`${formatArmName(c.arm_name)} · ${s.endpoint}`}
+            name={`${c.arm_name} · ${s.endpoint}`}
             stroke={colors.get(c.id)}
             strokeDasharray={s.dash}
             strokeWidth={2.5}
