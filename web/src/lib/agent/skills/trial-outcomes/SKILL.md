@@ -96,6 +96,36 @@ but you read every row: cite the readout each number comes from.
   asks for - not TEAE. Name the class of each discontinuation rate, and do
   not merge a TRAE rate with an AE rate.
 
+## Comparing and connecting results
+
+- Results from different trials sit side by side without a warning only when
+  they match on subtype, setting, line and prior therapy, biomarker
+  population, endpoint definition and response criteria, and review type
+  (central or investigator). Otherwise name the difference. Never rank
+  treatments or compute a difference across trials.
+- Also name: crossover and later therapy (for OS), single-arm versus
+  randomised, subgroups under 30 patients, pooled or post-hoc analyses, and
+  region. A subgroup under 10 patients is shown with no conclusion drawn.
+- Give response criteria and review type with a response rate when the row
+  has them; event definitions for PFS, OS, RFS, EFS or DFS differ by trial.
+  Prefer landmark rates when medians are immature or not reached. A hazard
+  ratio goes with its confidence interval.
+- AE rates are comparable only with the same class, grade band and attribution
+  (see above); exposure and reporting window also differ by trial.
+- Efficacy and safety of one arm connect only within the same trial, arm,
+  cohort and readout. Efficacy is usually all randomised, safety all treated;
+  a subgroup's efficacy has no subgroup safety, so label overall safety as
+  overall.
+- When efficacy, safety and survival point different ways (a PFS gain with
+  more grade 3+ or fatal AEs, OS not reported or immature, a high response
+  rate without durability), say so, with the rows behind each part. Use
+  "may" and "is consistent with"; never say an AE caused deaths or a curve's
+  shape unless the source says it. Name what would settle it, such as the
+  final OS analysis.
+- Ask one short question only when the answer would change materially and the
+  user did not say; otherwise answer and state the assumption. The disease
+  skill lists the usual ones.
+
 ## Answer shape
 
 Follow the answer shape in your instructions. The count sentence quotes

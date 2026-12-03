@@ -15,7 +15,10 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { isHemeCancerType } from '@/lib/heme-cancers';
 
-export const SKILL_NAMES = ['trial-outcomes', 'trial-landscape', 'coverage-and-citation', 'standard-of-care', 'heme-outcomes', 'nccn-cutaneous'] as const;
+export const SKILL_NAMES = [
+  'trial-outcomes', 'trial-landscape', 'coverage-and-citation', 'standard-of-care', 'heme-outcomes', 'nccn-cutaneous',
+  'disease-cutaneous', 'disease-acral', 'disease-mucosal', 'disease-uveal', 'disease-brain-mets', 'disease-bcc', 'disease-cscc', 'disease-merkel',
+] as const;
 export type SkillName = (typeof SKILL_NAMES)[number];
 
 /**
@@ -26,16 +29,30 @@ const HEME_SKILLS: readonly SkillName[] = ['heme-outcomes'];
 const MELANOMA_ONLY_SKILLS: readonly SkillName[] = ['trial-outcomes', 'trial-landscape', 'standard-of-care'];
 
 /**
- * NCCN Melanoma: Cutaneous covers acral melanoma too. Mucosal and uveal have
- * other guidelines, and Brain/CNS pages are not summarised yet.
+ * NCCN Melanoma: Cutaneous covers acral melanoma and brain metastases too.
+ * Mucosal and uveal have other guidelines.
  */
-const CUTANEOUS_GUIDELINE_TYPES: readonly string[] = ['Cutaneous Melanoma', 'Acral Melanoma'];
+const CUTANEOUS_GUIDELINE_TYPES: readonly string[] = ['Cutaneous Melanoma', 'Acral Melanoma', 'Cutaneous Melanoma with Brain/CNS Metastasis'];
+
+/** Each skin cancer type gets its own disease background, and only its own. */
+const DISEASE_SKILL: Readonly<Record<string, SkillName>> = {
+  'Cutaneous Melanoma': 'disease-cutaneous',
+  'Acral Melanoma': 'disease-acral',
+  'Mucosal Melanoma': 'disease-mucosal',
+  'Uveal Melanoma': 'disease-uveal',
+  'Cutaneous Melanoma with Brain/CNS Metastasis': 'disease-brain-mets',
+  'Basal Cell Carcinoma': 'disease-bcc',
+  'Cutaneous Squamous Cell Carcinoma': 'disease-cscc',
+  'Merkel Cell Carcinoma': 'disease-merkel',
+};
+const DISEASE_SKILLS = new Set(Object.values(DISEASE_SKILL));
 
 /** The skills a session may load, by the database cancer type it is pinned to. */
 export function skillsFor(dbCancerType: string): [SkillName, ...SkillName[]] {
   const heme = isHemeCancerType(dbCancerType);
   return SKILL_NAMES.filter((name) => {
     if (name === 'nccn-cutaneous') return CUTANEOUS_GUIDELINE_TYPES.includes(dbCancerType);
+    if (DISEASE_SKILLS.has(name)) return DISEASE_SKILL[dbCancerType] === name;
     return !(heme ? MELANOMA_ONLY_SKILLS : HEME_SKILLS).includes(name);
   }) as [SkillName, ...SkillName[]];
 }

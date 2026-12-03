@@ -439,6 +439,32 @@ export const GOLDEN_CASES: EvalCase[] = [
       maxToolCalls: 3,
     },
   },
+  {
+    // The guideline's brain metastases pages: steroid-free asymptomatic
+    // patients start with nivolumab + ipilimumab, not anti-PD-1 alone.
+    id: 'nccn-brain-mets-asymptomatic',
+    category: 'clinical-reasoning',
+    cancerSlug: 'cutaneous-melanoma-with-brain-cns-metastasis',
+    question: 'What does the guideline say about systemic therapy first for asymptomatic brain metastases?',
+    expect: {
+      skills: ['nccn-cutaneous'],
+      answer: /ipilimumab/i,
+      maxToolCalls: 3,
+    },
+  },
+  {
+    // The disease background: tebentafusp's OS benefit came with a low
+    // response rate, so ORR is a weak basis for comparing uveal treatments.
+    id: 'disease-uveal-orr-surrogate',
+    category: 'clinical-reasoning',
+    cancerSlug: 'uveal-melanoma',
+    question: 'Can I rank uveal melanoma treatments by response rate?',
+    expect: {
+      skills: ['disease-uveal'],
+      answer: /overall survival|\bOS\b/i,
+      maxToolCalls: 3,
+    },
+  },
 
   // Hematology: heme sessions read arm_outcomes and load heme-outcomes.
   {
