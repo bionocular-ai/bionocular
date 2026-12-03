@@ -1,5 +1,4 @@
 import type { KmCurveRow, KmPoint } from '@/lib/api';
-import { formatArmName } from '@/lib/utils/arm-name';
 
 const LANDMARKS = [12, 24, 36];
 
@@ -49,7 +48,7 @@ export function describeKmSelection(
       c.match_pct != null ? `twin match ${c.match_pct}%` : null,
       c.n_points != null ? `${c.n_points} reconstructed patients` : null,
     ].filter(Boolean);
-    return `- ${formatArmName(c.arm_name)} (${source})${facts.length ? `: ${facts.join('; ')}` : ''}.`;
+    return `- ${c.arm_name} (${source})${facts.length ? `: ${facts.join('; ')}` : ''}.`;
   });
   const these = curves.length === 1 ? 'this digitized-twin KM curve' : 'these digitized-twin KM curves';
   return [

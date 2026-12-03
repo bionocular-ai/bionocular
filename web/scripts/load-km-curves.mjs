@@ -193,7 +193,8 @@ async function buildFolder(folder) {
       nct_id,
       cancer_type,
       comparison_label: cohort,
-      arm_name: arm.name,
+      // meta.yaml `label` is the publication's arm wording; `name` is the digitizer key used for files and ids.
+      arm_name: arm.label ?? arm.name,
       endpoint,
       twin_coords: coords,
       published_median: num(arm.published_median),

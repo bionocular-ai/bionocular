@@ -9,6 +9,7 @@ when the twins change:
 
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any, cast
@@ -33,6 +34,11 @@ BG_ARMS = {
 PFS = ("PFS", "PROGRESSION-FREE SURVIVAL")
 
 
+def arm_key(row: dict[str, Any]) -> str:
+    """The digitizer's arm key from `<source>_<cohort>_<key>`; stable, unlike the display arm_name."""
+    return re.sub(r"^Batch-[IVX]+_\d+_[^_]+_", "", row["id"])
+
+
 def pick(row: dict[str, Any]) -> list[list[float]]:
     return [
         [round(p["time"], 2), round(p["surv"], 1)]
@@ -48,12 +54,12 @@ def build(rows: list[dict[str, Any]]) -> dict[str, Any]:
         if r["nct_id"] == MAIN_NCT
         and r["reference"].startswith(MAIN_REF_PREFIX)
         and r["comparison_label"] == MAIN_COMPARISON
-        and r["arm_name"] in MAIN_ARMS
+        and arm_key(r) in MAIN_ARMS
     ]
-    main = {r["arm_name"]: pick(r) for r in main_rows}
+    main = {arm_key(r): pick(r) for r in main_rows}
     bg: list[dict[str, Any]] = []
     for nct, arm in BG_ARMS.items():
-        row = next(r for r in rows if r["nct_id"] == nct and r["arm_name"] == arm)
+        row = next(r for r in rows if r["nct_id"] == nct and arm_key(r) == arm)
         bg.append({"nct": nct, "pts": pick(row)})
     out: dict[str, Any] = {
         "main": {a: main[a] for a in MAIN_ARMS},
@@ -76,7 +82,7 @@ def main() -> None:
     client = create_client(url, key)
     rows = (
         client.table("km_curves")
-        .select("nct_id,reference,comparison_label,arm_name,endpoint,twin_coords")
+        .select("id,nct_id,reference,comparison_label,endpoint,twin_coords")
         .in_("endpoint", list(PFS))
         .in_("nct_id", [MAIN_NCT, *BG_ARMS])
         .execute()

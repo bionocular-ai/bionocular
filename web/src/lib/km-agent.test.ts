@@ -8,7 +8,7 @@ const curve = (over: Partial<KmCurveRow> = {}): KmCurveRow => ({
   nct_id: 'NCT03470922',
   cancer_type: 'Cutaneous Melanoma',
   comparison_label: 'Overall',
-  arm_name: 'relatlimab_nivolumab',
+  arm_name: 'Relatlimab + nivolumab',
   endpoint: 'PFS',
   twin_coords: [
     { time: 0, surv: 100 },
@@ -32,7 +32,7 @@ describe('describeKmSelection', () => {
   it('lists each arm with published vs twin numbers and twin landmarks within follow-up', () => {
     expect(describeKmSelection('Progression-free survival', [curve()], null)).toBe(
       'About this digitized-twin KM curve (Progression-free survival; twins are reconstructed from the published figures):\n' +
-        '- Relatlimab Nivolumab (NCT03470922, cohort Overall, N Engl J Med 2022;386:24-34.): ' +
+        '- Relatlimab + nivolumab (NCT03470922, cohort Overall, N Engl J Med 2022;386:24-34.): ' +
         'median 10.1m published, 10.2m twin; 12m rate 47.7% published, 48% twin; ' +
         'twin survival 60% at 12m, 48% at 24m; median follow-up 13.2m; twin match 98%; 355 reconstructed patients.',
     );
@@ -45,7 +45,7 @@ describe('describeKmSelection', () => {
 
   it('drops missing facts and appends the twin HR', () => {
     const bare = curve({
-      arm_name: 'nivolumab',
+      arm_name: 'Nivolumab',
       nct_id: null,
       comparison_label: null,
       twin_coords: [],
