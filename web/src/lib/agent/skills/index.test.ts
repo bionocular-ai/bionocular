@@ -112,7 +112,7 @@ describe('skills', () => {
   // Sessions with no guideline skill must not answer guideline questions from memory.
   it('disease skills without a guideline skill say the guideline is not summarised', () => {
     for (const name of ['disease-mucosal', 'disease-uveal', 'disease-bcc', 'disease-cscc', 'disease-merkel'] as const) {
-      expect(loadSkill(name).body, name).toMatch(/guideline for this cancer type is not summarised/);
+      expect(loadSkill(name).body, name).toMatch(/No NCCN guideline for this cancer type is summarised here/);
     }
   });
 

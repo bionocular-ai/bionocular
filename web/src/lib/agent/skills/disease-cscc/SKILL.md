@@ -13,7 +13,7 @@ from it as being in the database. Every number and every trial in an answer
 comes from a tool result. Use its statements as context, attributed as general
 disease background, never as Bionocular data and never with numbers.
 
-NCCN's guideline for this cancer type is not summarised here. For a guideline
+No NCCN guideline for this cancer type is summarised here. For a guideline
 question, say so rather than answering from memory, and read the listed
 regimens from `approved_therapies` (load `standard-of-care`).
 
