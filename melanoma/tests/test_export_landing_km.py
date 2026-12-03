@@ -30,10 +30,12 @@ def _row(
         {"time": tail, "surv": 30.0},
     ]
     return {
+        "id": f"Batch-I_25_{comparison}_{arm}",
         "nct_id": nct,
         "reference": ref,
         "comparison_label": comparison,
-        "arm_name": arm,
+        # Display wording; the export must match on the key in the id, not this.
+        "arm_name": arm.replace("_", " ").capitalize(),
         "endpoint": "PFS",
         "twin_coords": coords,
     }
