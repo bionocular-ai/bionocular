@@ -10,7 +10,8 @@ description: Cutaneous melanoma background - scope, settings, biomarkers, endpoi
 Background for interpreting this cancer type's rows. It is not evidence:
 never quote a result, rate or trial outcome from it, and never name a trial
 from it as being in the database. Every number and every trial in an answer
-comes from a tool result.
+comes from a tool result. Use its statements as context, attributed as general
+disease background, never as Bionocular data and never with numbers.
 
 ## Scope
 
@@ -40,8 +41,10 @@ adjuvant therapy was allowed and how long ago it ended.
 ## Biomarkers
 
 BRAF V600 (V600E versus V600K), NRAS, NF1; LDH is the strongest clinical
-prognostic factor in stage IV; PD-L1 (assay and cutoff vary, not a selection
-biomarker); M category (M1c visceral, M1d brain); TMB (exploratory).
+prognostic factor in stage IV; PD-L1 (assay and cutoff vary; not a selection
+biomarker in US labels, but EU labels restrict nivolumab + relatlimab to
+PD-L1-negative tumours, and `approved_therapies` covers US status only, so say
+EU status is not covered); M category (M1c visceral, M1d brain); TMB (exploratory).
 
 ## Endpoints
 
@@ -111,12 +114,15 @@ landmarks where available.
 ## Trials to recognise
 
 Names only, to recognise what a user asks about: CheckMate 238, KEYNOTE-054,
-COMBI-AD, KEYNOTE-716, CheckMate 76K, CheckMate 915 (adjuvant); SWOG S1801,
+COMBI-AD, KEYNOTE-716, CheckMate 76K, CheckMate 915, RELATIVITY-098
+(adjuvant); SWOG S1801,
 NADINA, OpACIN-neo, PRADO (neoadjuvant); CheckMate 067, KEYNOTE-006,
-RELATIVITY-047, COMBI-d, COMBI-v, coBRIM, COLUMBUS, IMspire150, COMBI-i
-(first line); DREAMseq, SECOMBIT (sequencing); NKI TIL phase 3, C-144-01,
-LEAP-004, LEAP-003 (post-PD-1); KEYNOTE-942 and V940 phase 3, fianlimab +
-cemiplimab, RP1 + nivolumab (emerging). Many have several readouts: name the
+RELATIVITY-047, COMBI-d, COMBI-v, coBRIM, COLUMBUS, IMspire150, COMBI-i,
+MASTERKEY-265 (first line); DREAMseq, SECOMBIT (sequencing); NKI TIL phase 3, C-144-01,
+LEAP-004, LEAP-003, IGNYTE (RP1 + nivolumab) (post-PD-1); KEYNOTE-942 and
+INTerpath-001 (V940 + pembrolizumab), fianlimab + cemiplimab phase 3 (newer
+agents). Status words (approved, ongoing, negative) are deliberately absent:
+read status from rows, never from this list. Many have several readouts: name the
 readout each number comes from.
 
 ## Synonyms

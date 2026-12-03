@@ -101,10 +101,26 @@ describe('skills', () => {
 
   // The packs these came from mark their numbers as orientation, never to be
   // quoted; the bodies must say so and carry none.
-  it('disease skills say they are not evidence', () => {
+  it('disease skills say they are not evidence and how to attribute them', () => {
     for (const name of SKILL_NAMES.filter((n) => n.startsWith('disease-'))) {
-      expect(loadSkill(name).body, name).toMatch(/It is not evidence/);
+      const { body } = loadSkill(name);
+      expect(body, name).toMatch(/It is not evidence/);
+      expect(body, name).toMatch(/general\s+disease background/);
     }
+  });
+
+  // Sessions with no guideline skill must not answer guideline questions from memory.
+  it('disease skills without a guideline skill say the guideline is not summarised', () => {
+    for (const name of ['disease-mucosal', 'disease-uveal', 'disease-bcc', 'disease-cscc', 'disease-merkel'] as const) {
+      expect(loadSkill(name).body, name).toMatch(/guideline for this cancer type is not summarised/);
+    }
+  });
+
+  // Expert review of PR #253: a stale "emerging" RP1 contradicts its approval
+  // row, and GEM1802/E-BRAIN never had a pembrolizumab arm.
+  it('trial lists carry no status and no invented arms', () => {
+    expect(loadSkill('disease-cutaneous').body).not.toMatch(/emerging/i);
+    expect(loadSkill('disease-brain-mets').body).not.toMatch(/E-BRAIN[^;]*pembrolizumab|pembrolizumab[^;]*E-BRAIN/);
   });
 
   // NCCN Melanoma: Cutaneous covers acral and brain metastases; mucosal and

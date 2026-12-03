@@ -122,9 +122,10 @@ but you read every row: cite the readout each number comes from.
   "may" and "is consistent with"; never say an AE caused deaths or a curve's
   shape unless the source says it. Name what would settle it, such as the
   final OS analysis.
-- Ask one short question only when the answer would change materially and the
-  user did not say; otherwise answer and state the assumption. The disease
-  skill lists the usual ones.
+- Never ask instead of answering. When the user did not give a detail that
+  changes the answer (setting, line, a biomarker; the disease skill lists the
+  usual ones), answer, state the assumption, and at most end with one short
+  question offering the other reading.
 
 ## Answer shape
 

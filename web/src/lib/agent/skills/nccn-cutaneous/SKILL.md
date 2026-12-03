@@ -240,7 +240,7 @@ Symptoms:
 ## Treatment duration and pseudoprogression
 
 - Responders to combination immunotherapy who stop for grade 3 or higher
-  immune-related adverse events do about as well as those who continue
+  immune-related adverse events and receive no further treatment do about as well as those who continue
   anti-PD-1 maintenance.
 - The best duration of anti-PD-1 is unknown. Most patients with a complete or
   partial response who stop anti-PD-1 alone after 2 years keep the response at
@@ -250,8 +250,11 @@ Symptoms:
 - Early growth on immunotherapy can precede regression (pseudoprogression).
   Response usually takes 6-12 weeks in asymptomatic patients, so continuing
   immunotherapy past progression for another 6-10 weeks with short-interval
-  imaging is reasonable, depending on the clinical situation. Growth still
-  continuing 16 weeks after starting is true progression.
+  imaging is reasonable, depending on the clinical situation. Some patients
+  have true progression at 16 weeks or sooner, judged on the volume or size
+  of progression, number of new lesions, organs involved and tumour-related
+  symptoms. Growth still continuing 16 weeks after starting is true
+  progression.
 
 ## BRAF/MEK toxicity
 

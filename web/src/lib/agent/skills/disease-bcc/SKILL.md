@@ -10,7 +10,12 @@ description: Basal cell carcinoma background - scope, settings, biomarkers, endp
 Background for interpreting this cancer type's rows. It is not evidence:
 never quote a result, rate or trial outcome from it, and never name a trial
 from it as being in the database. Every number and every trial in an answer
-comes from a tool result.
+comes from a tool result. Use its statements as context, attributed as general
+disease background, never as Bionocular data and never with numbers.
+
+NCCN's guideline for this cancer type is not summarised here. For a guideline
+question, say so rather than answering from memory, and read the listed
+regimens from `approved_therapies` (load `standard-of-care`).
 
 ## Scope
 
@@ -28,6 +33,10 @@ intolerance: anti-PD-1. Neoadjuvant HHI to enable surgery or reduce
 morbidity. What changes a number's meaning: locally advanced versus
 metastatic, Gorlin versus sporadic, HHI-naive versus pretreated, and why an
 HHI was stopped (progression or intolerance).
+
+Labels differ by extent: sonidegib is approved for locally advanced BCC only,
+vismodegib for locally advanced and metastatic. Read approval status from
+`approved_therapies`, never from this skill.
 
 ## Biomarkers
 

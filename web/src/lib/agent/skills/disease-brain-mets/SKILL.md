@@ -10,7 +10,8 @@ description: Melanoma brain/CNS metastases background - scope, settings, biomark
 Background for interpreting this cancer type's rows. It is not evidence:
 never quote a result, rate or trial outcome from it, and never name a trial
 from it as being in the database. Every number and every trial in an answer
-comes from a tool result. For guideline management (systemic versus
+comes from a tool result. Use its statements as context, attributed as general
+disease background, never as Bionocular data and never with numbers. For guideline management (systemic versus
 brain-directed therapy, steroids, radiation timing) load `nccn-cutaneous`.
 
 ## Scope
@@ -90,9 +91,11 @@ treatment.
 ## Trials to recognise
 
 Names only: CheckMate 204 (asymptomatic and symptomatic cohorts); the ABC
-trial (cohorts A, B, C); COMBI-MB (dabrafenib + trametinib); encorafenib +
-binimetinib brain trials, with or without pembrolizumab (GEM1802, E-BRAIN);
-SRS + immunotherapy series (mostly retrospective). Several have multiple
+trial (cohorts A, B, C); COMBI-MB (dabrafenib + trametinib); GEM1802/E-BRAIN
+(encorafenib + binimetinib, then radiotherapy); TRICOTEL (atezolizumab +
+vemurafenib + cobimetinib, including symptomatic or steroid-treated
+patients); NIBIT-M2 (randomised, ipilimumab + nivolumab arm); ABC-X (SRS with
+ipilimumab + nivolumab); SRS + immunotherapy series (mostly retrospective). Several have multiple
 readouts, and intracranial response changes with follow-up: name the readout.
 
 ## Synonyms

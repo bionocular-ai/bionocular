@@ -10,7 +10,8 @@ description: Acral melanoma background - scope, settings, biomarkers, endpoints,
 Background for interpreting this cancer type's rows. It is not evidence:
 never quote a result, rate or trial outcome from it, and never name a study
 from it as being in the database. Every number and every trial in an answer
-comes from a tool result.
+comes from a tool result. Use its statements as context, attributed as general
+disease background, never as Bionocular data and never with numbers.
 
 ## Scope
 
