@@ -19,8 +19,7 @@ def _row(
     arm: str,
     median: float,
     *,
-    ref: str = "N Engl J Med 2019;381:1535-46.",
-    comparison: str = "02",
+    folder: str = "Batch-I_25_02",
     tail: float = 70.0,
 ) -> dict[str, Any]:
     coords = [
@@ -30,10 +29,8 @@ def _row(
         {"time": tail, "surv": 30.0},
     ]
     return {
-        "id": f"Batch-I_25_{comparison}_{arm}",
+        "id": f"{folder}_{arm}",
         "nct_id": nct,
-        "reference": ref,
-        "comparison_label": comparison,
         # Display wording; the export must match on the key in the id, not this.
         "arm_name": arm.replace("_", " ").capitalize(),
         "endpoint": "PFS",
@@ -49,14 +46,12 @@ def _rows(**override: float) -> list[dict[str, Any]]:
         **override,
     }
     main = [_row("NCT01844505", arm, m) for arm, m in medians.items()]
-    other_ref = _row(
-        "NCT01844505", "nivolumab", 5.0, ref="N Engl J Med 2017;377:1345-56."
-    )
-    bg = [_row(nct, arm, 8.0) for nct, arm in BG_ARMS.items()]
-    return [*main, other_ref, *bg]
+    other_figure = _row("NCT01844505", "nivolumab", 5.0, folder="Batch-I_23_01")
+    bg = [_row(nct, arm, 8.0, folder="Batch-II_1_02") for nct, arm in BG_ARMS.items()]
+    return [*main, other_figure, *bg]
 
 
-def test_picks_the_2019_comparison_02_arms_in_chart_order() -> None:
+def test_picks_the_2019_figure_arms_in_chart_order() -> None:
     out = build(_rows())
     assert list(out["main"]) == ["nivolumab_plus_ipilimumab", "nivolumab", "ipilimumab"]
     assert out["main"]["nivolumab"][2] == [7.11, 49.9]

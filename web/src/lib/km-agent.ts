@@ -35,7 +35,7 @@ export function describeKmSelection(
   hr: { value: number; cmpName: string; refName: string } | null,
 ): string {
   const lines = curves.map((c) => {
-    const source = [c.nct_id, c.comparison_label && `cohort ${c.comparison_label}`, c.publication_id].filter(Boolean).join(', ');
+    const source = [c.nct_id, c.comparison_label, c.publication_id].filter(Boolean).join(', ');
     const landmarks = LANDMARKS.flatMap((t) => {
       const s = survAt(c.twin_coords, t);
       return s == null ? [] : [`${s}% at ${t}m`];
