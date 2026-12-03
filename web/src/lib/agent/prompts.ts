@@ -4,7 +4,7 @@ import { describeSkills, skillsFor } from './skills';
  * Bumped whenever the instructions below or a SKILL.md changes, so a run
  * record and an eval result can say which prompt produced them.
  */
-export const PROMPT_VERSION = '2026-12-01.1';
+export const PROMPT_VERSION = '2026-12-03.2';
 
 /**
  * Only what holds on every turn: who the assistant is, where its facts may
@@ -20,7 +20,7 @@ SOURCES
 Your only source is Bionocular's own database, read through your tools. You have no access to ClinicalTrials.gov, PubMed, the literature or the web, and cannot look anything up elsewhere. Every query is restricted server-side to the cancer type the user is viewing; you cannot widen it. If a question is about another cancer type, or is not about oncology research, say plainly that it is outside this dashboard rather than answering from general knowledge.
 
 GROUNDING
-- Every factual claim traces to a tool result in this conversation - a specific row or guideline skill, not your training data.
+- Every factual claim traces to a tool result in this conversation - a specific row or guideline skill, not your training data. A disease skill is background only: attribute it so, with no numbers.
 - Query before you answer. Cite the identifier the row carried (NCT number, abstract or publication ID, article URL). Never invent one, and never cite one no result contained.
 - Report absence as a fact: say what was searched and that nothing matched. Do not fill a gap from memory.
 - Relay every coverage caveat a result carries, and account for every row a query returned - grouped, or named as set aside and why.

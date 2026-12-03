@@ -84,15 +84,52 @@ describe('skills', () => {
   // Melanoma sessions must stay as they were before heme: same skills, same order.
   it('melanoma sessions keep the original four skills in their original order', () => {
     const original = ['trial-outcomes', 'trial-landscape', 'coverage-and-citation', 'standard-of-care'];
-    expect(skillsFor('Cutaneous Melanoma')).toEqual([...original, 'nccn-cutaneous']);
-    expect(skillsFor('Uveal Melanoma')).toEqual(original);
+    expect(skillsFor('Cutaneous Melanoma')).toEqual([...original, 'nccn-cutaneous', 'disease-cutaneous']);
+    expect(skillsFor('Uveal Melanoma')).toEqual([...original, 'disease-uveal']);
   });
 
-  // NCCN Melanoma: Cutaneous covers acral; mucosal and uveal have other
-  // guidelines, and the Brain/CNS pages are not summarised yet.
-  it('offers nccn-cutaneous only to cutaneous and acral sessions', () => {
-    for (const type of ['Cutaneous Melanoma', 'Acral Melanoma']) expect(skillsFor(type), type).toContain('nccn-cutaneous');
-    for (const type of ['Mucosal Melanoma', 'Uveal Melanoma', 'Cutaneous Melanoma with Brain/CNS Metastasis', 'Multiple Myeloma']) {
+  it('offers each skin cancer type its own disease skill and no other', () => {
+    const disease = (type: string) => skillsFor(type).filter((n) => n.startsWith('disease-'));
+    expect(disease('Acral Melanoma')).toEqual(['disease-acral']);
+    expect(disease('Mucosal Melanoma')).toEqual(['disease-mucosal']);
+    expect(disease('Cutaneous Melanoma with Brain/CNS Metastasis')).toEqual(['disease-brain-mets']);
+    expect(disease('Basal Cell Carcinoma')).toEqual(['disease-bcc']);
+    expect(disease('Cutaneous Squamous Cell Carcinoma')).toEqual(['disease-cscc']);
+    expect(disease('Merkel Cell Carcinoma')).toEqual(['disease-merkel']);
+    expect(disease('Multiple Myeloma')).toEqual([]);
+  });
+
+  // The packs these came from mark their numbers as orientation, never to be
+  // quoted; the bodies must say so and carry none.
+  it('disease skills say they are not evidence and how to attribute them', () => {
+    for (const name of SKILL_NAMES.filter((n) => n.startsWith('disease-'))) {
+      const { body } = loadSkill(name);
+      expect(body, name).toMatch(/It is not evidence/);
+      expect(body, name).toMatch(/general\s+disease background/);
+    }
+  });
+
+  // Sessions with no guideline skill must not answer guideline questions from memory.
+  it('disease skills without a guideline skill say the guideline is not summarised', () => {
+    for (const name of ['disease-mucosal', 'disease-uveal', 'disease-bcc', 'disease-cscc', 'disease-merkel'] as const) {
+      expect(loadSkill(name).body, name).toMatch(/No NCCN guideline for this cancer type is summarised here/);
+    }
+  });
+
+  // Expert review of PR #253: a stale "emerging" RP1 contradicts its approval
+  // row, and GEM1802/E-BRAIN never had a pembrolizumab arm.
+  it('trial lists carry no status and no invented arms', () => {
+    expect(loadSkill('disease-cutaneous').body).not.toMatch(/emerging/i);
+    expect(loadSkill('disease-brain-mets').body).not.toMatch(/E-BRAIN[^;]*pembrolizumab|pembrolizumab[^;]*E-BRAIN/);
+  });
+
+  // NCCN Melanoma: Cutaneous covers acral and brain metastases; mucosal and
+  // uveal have other guidelines.
+  it('offers nccn-cutaneous only to cutaneous, acral and brain metastases sessions', () => {
+    for (const type of ['Cutaneous Melanoma', 'Acral Melanoma', 'Cutaneous Melanoma with Brain/CNS Metastasis']) {
+      expect(skillsFor(type), type).toContain('nccn-cutaneous');
+    }
+    for (const type of ['Mucosal Melanoma', 'Uveal Melanoma', 'Merkel Cell Carcinoma', 'Multiple Myeloma']) {
       expect(skillsFor(type), type).not.toContain('nccn-cutaneous');
     }
   });
@@ -102,6 +139,13 @@ describe('skills', () => {
     expect(body).toContain('NCCN Melanoma: Cutaneous (2026)');
     expect(body).toMatch(/`approved_therapies`/);
     expect(body).toMatch(/BRAF V600 is less\s+common in acral/);
+  });
+
+  it('nccn-cutaneous summarises the brain metastases pages', () => {
+    const { body } = loadSkill('nccn-cutaneous');
+    expect(body).toContain('## Brain metastases');
+    expect(body).toMatch(/nivolumab 1 mg\/kg \+\s+ipilimumab 3 mg\/kg is preferred/);
+    expect(body).toMatch(/Adjuvant whole-brain radiotherapy \(WBRT\) is not recommended/);
   });
 
   it('lists every skill for the system prompt, one line each', () => {

@@ -25,8 +25,9 @@ describe('instructions', () => {
     // What must stay small is the always-sent core and each skill's line.
     const skills = describeSkills(skillsFor('Uveal Melanoma'));
     expect(text).toContain(skills);
-    // 2,300 until guideline skills became a grounding source (+19 chars).
-    expect(text.length - skills.length).toBeLessThan(2_320);
+    // 2,300 until guideline skills became a grounding source (+19 chars),
+    // then disease skills became attributable background (+70 chars).
+    expect(text.length - skills.length).toBeLessThan(2_390);
     for (const line of skills.split('\n')) expect(line.length, line).toBeLessThan(340);
     expect(text).toContain('`trial-outcomes`');
     expect(text).toContain('`coverage-and-citation`');
@@ -35,6 +36,7 @@ describe('instructions', () => {
   // The skill itself says to cite its guideline version.
   it('lets a loaded guideline skill be a source', () => {
     expect(text).toMatch(/a specific row or guideline skill, not your training data/);
+    expect(text).toMatch(/A disease skill is background only/);
   });
 
   it('lists heme-outcomes for a heme session only', () => {
