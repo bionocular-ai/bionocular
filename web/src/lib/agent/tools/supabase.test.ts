@@ -117,6 +117,24 @@ describe('query_proprietary_data', () => {
     expect(fake.queries[0].limit).toBe(MAX_ROWS);
   });
 
+  it('reads km_curves in full at the default limit', async () => {
+    const tools = toolsWith({ km_curves: { rows: [{ id: 'k1', nct_id: 'NCT01844505' }], count: 1 } });
+
+    const result = await tools.query_proprietary_data.execute!({ table: 'km_curves', limit: 25 }, RUN_OPTIONS);
+
+    expect(result).toMatchObject({ ok: true });
+    expect(fake.queries[0].limit).toBe(MAX_ROWS);
+  });
+
+  it('does not refuse an unfiltered km_curves read above 25 rows', async () => {
+    const tools = toolsWith({ km_curves: { rows: [{ id: 'k1', nct_id: 'NCT01844505' }], count: 1 } });
+
+    const result = await tools.query_proprietary_data.execute!({ table: 'km_curves', limit: 500 }, RUN_OPTIONS);
+
+    expect(result).toMatchObject({ ok: true });
+    expect(result).not.toMatchObject({ reason: 'unfiltered_sweep' });
+  });
+
   it('refuses nctIds on a table with no trial key, before any query', async () => {
     // applyTrialKeys used to return the query unchanged here, so the filter
     // vanished and every approval row came back as if it matched the trial.

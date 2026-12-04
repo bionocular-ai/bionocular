@@ -422,6 +422,12 @@ const TABLE_DEFINITIONS = {
       'published_median, twin_median, rate_timepoint, published_rate, twin_rate, ' +
       'median_follow_up, match_pct, n_points, reference',
     filters: { drug: { column: 'arm_name', kind: 'scalar' } },
+    // A curve question is answered by every curve, so the scan is the answer:
+    // 181 rows, about 77k chars, in cutaneous melanoma (measured 2026-12-04),
+    // under the 130k per-call cap. Without this the read stopped at a sample of 25.
+    // ponytail: past ~300 curves in one cancer type a read reaches the cap;
+    // fitToBudget then trims and coverage says so.
+    wholeRead: true,
     // Nullable FK: km_curves rows without a matching clinical_trials row simply
     // never satisfy the `!inner` join, same as any other via-table.
     via: {

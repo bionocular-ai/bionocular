@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { KmCurveRow } from '@/lib/api';
-import { armColors } from './KaplanMeierChart';
+import { armColors, xAxisFor } from './KaplanMeierChart';
 
 const curve = (id: string, arm_name: string, endpoint: string, comparison_label = 'Overall'): KmCurveRow => ({
   id,
@@ -38,5 +38,27 @@ describe('armColors', () => {
       [curve('a', 'nivolumab', 'PFS', 'LAG-3 <1'), curve('b', 'nivolumab', 'PFS', 'LAG-3 >=1')],
     ]);
     expect(colors.get('a')).not.toBe(colors.get('b'));
+  });
+});
+
+describe('xAxisFor', () => {
+  const ending = (id: string, t: number): KmCurveRow => ({
+    ...curve(id, 'a', 'OS'),
+    twin_coords: [{ time: 0, surv: 100 }, { time: t, surv: 40 }],
+  });
+
+  it('rounds the longest curve up to the next 12 months', () => {
+    expect(xAxisFor([ending('a', 86.97), ending('b', 41.9)])).toEqual({
+      max: 96,
+      ticks: [0, 12, 24, 36, 48, 60, 72, 84, 96],
+    });
+  });
+
+  it('keeps a curve ending exactly on a year', () => {
+    expect(xAxisFor([ending('a', 36)]).max).toBe(36);
+  });
+
+  it('never goes below 12 months, even with no points', () => {
+    expect(xAxisFor([{ ...curve('a', 'a', 'OS'), twin_coords: [] }])).toEqual({ max: 12, ticks: [0, 12] });
   });
 });
