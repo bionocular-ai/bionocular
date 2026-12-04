@@ -81,8 +81,21 @@ describe('toKmPanels', () => {
     expect(panels.map((p) => p.curves[0].id)).toEqual(['b', 'a']);
   });
 
-  it('leaves out subgroup curves, and a panel of only subgroups', () => {
-    expect(toKmPanels([curve('a', 'Dabrafenib, elevated LDH', 'OS'), curve('b', 'Dabrafenib, normal LDH', 'OS')])).toEqual([]);
+  it('leaves out subgroup curves when the trial has an overall-population curve', () => {
+    const panels = toKmPanels([
+      curve('a', 'Dabrafenib + trametinib', 'OS'),
+      curve('b', 'Dabrafenib + trametinib, elevated LDH', 'OS', { comparison_label: 'Fig 3A' }),
+    ]);
+    expect(panels.flatMap((p) => p.curves.map((c) => c.id))).toEqual(['a']);
+  });
+
+  it('keeps the subgroup curves of a trial that has no other curve', () => {
+    const panels = toKmPanels([
+      curve('a', 'Dabrafenib + trametinib, elevated LDH', 'OS', { nct_id: 'NCT01072175' }),
+      curve('b', 'Dabrafenib + trametinib, normal LDH', 'OS', { nct_id: 'NCT01072175' }),
+    ]);
+    expect(panels).toHaveLength(1);
+    expect(panels[0].curves.map((c) => c.id)).toEqual(['a', 'b']);
   });
 
   it('keeps a curve with no NCT id, last, labelled as such', () => {
@@ -109,5 +122,9 @@ describe('panelsNamedIn', () => {
 
   it('keeps every panel when the answer names none of their trials', () => {
     expect(panelsNamedIn(panels, 'Here are the curves.')).toEqual(panels);
+  });
+
+  it('draws nothing when the answer names only trials without a curve', () => {
+    expect(panelsNamedIn(panels, 'RP1 + nivolumab (NCT03767348) has no curve in the database.')).toEqual([]);
   });
 });

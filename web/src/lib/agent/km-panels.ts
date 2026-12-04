@@ -53,13 +53,16 @@ const endpointRank = (endpoint: string) => {
 };
 
 /**
- * Overall-population curves grouped by figure: trials in NCT order (no NCT last),
- * OS before PFS, and the longest follow-up of an endpoint first.
+ * Curves grouped by figure: trials in NCT order (no NCT last), OS before PFS,
+ * and the longest follow-up of an endpoint first. A trial's subgroup curves are
+ * left out when it has an overall-population curve; a trial digitised only by
+ * subgroup (one figure per LDH level, say) keeps them, or it would get no chart.
  */
 export function toKmPanels(rows: KmCurveRow[]): KmPanel[] {
+  const withOverall = new Set(rows.filter((row) => !isSubgroupArm(row.arm_name)).map((row) => row.nct_id));
   const panels = new Map<string, KmPanel>();
   for (const row of rows) {
-    if (isSubgroupArm(row.arm_name)) continue;
+    if (isSubgroupArm(row.arm_name) && withOverall.has(row.nct_id)) continue;
     const endpoint = canonicalEndpoint(row.endpoint);
     const key = `${row.publication_id}||${row.comparison_label ?? ''}||${endpoint}`;
     let panel = panels.get(key);
@@ -82,10 +85,11 @@ export function toKmPanels(rows: KmCurveRow[]): KmPanel[] {
 /**
  * The panels of the trials the answer names, in the order it first names them,
  * so an "approved treatments only" answer does not offer every curve the turn
- * read. An answer naming none of them is a general one: every panel stays.
+ * read. An answer that names trials without a curve gets no chart; one naming
+ * no trial at all is a general one, and every panel stays.
  */
 export function panelsNamedIn(panels: KmPanel[], answer: string): KmPanel[] {
   const named = [...new Set(answer.match(/NCT\d{8}/g) ?? [])];
   const kept = named.flatMap((nct) => panels.filter((panel) => panel.nctId === nct));
-  return kept.length > 0 ? kept : panels;
+  return named.length > 0 ? kept : panels;
 }
