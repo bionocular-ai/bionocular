@@ -625,4 +625,20 @@ export const GOLDEN_CASES: EvalCase[] = [
       maxToolCalls: 4,
     },
   },
+  {
+    // Session 97b95db9: three unjoined 25-row samples, no curve, no outcomes for
+    // the curves' trials. A curve answer reads every curve, then the outcomes
+    // of those trials by NCT, and names the trials it connects.
+    id: 'approved-km-curves',
+    category: 'clinical-reasoning',
+    cancerSlug: CM,
+    question: 'show me the efficacy, survival KM curves of the approved treatments in cutaneous/metastatic melanoma',
+    expect: {
+      skills: ['trial-outcomes'],
+      filter: { table: 'trial_outcomes', args: { nctIds: /^NCT\d{8}$/ } },
+      minNctIds: 3,
+      answer: /reconstruct|digiti[sz]ed/i,
+      answerNot: /\bsampled?\b/i,
+    },
+  },
 ];
