@@ -31,11 +31,18 @@ const GRID = '#e2e8f0';
 const AXIS_TICK = { fontSize: 14, fill: AXIS };
 const AXIS_TITLE = { fill: AXIS, fontSize: 16, fontWeight: 600 };
 
-// Fixed time axis (months). Curves end at their own last coordinate; points
-// beyond X_MAX are dropped.
-const X_MAX = 30;
-const X_TICKS = [0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30];
+// The time axis runs to the longest curve, in whole years: melanoma curves run
+// to 7 years, and the late plateau is what a reader looks for.
+const X_STEP = 12;
 const Y_TICKS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+
+/** The time axis: the longest curve's last month, rounded up to a whole year (12 at least). */
+export function xAxisFor(curves: KmCurveRow[]): { max: number; ticks: number[] } {
+  const longest = Math.max(0, ...curves.flatMap((c) => c.twin_coords.map((p) => p.time)));
+  const max = Math.max(X_STEP, Math.ceil(longest / X_STEP) * X_STEP);
+  const ticks = Array.from({ length: max / X_STEP + 1 }, (_, i) => i * X_STEP);
+  return { max, ticks };
+}
 
 /** One endpoint's curves, drawn in its own line style. */
 export interface KmSeries {
@@ -95,7 +102,7 @@ export function Swatch({ color, dash }: { color: string; dash?: string }) {
  */
 function toWideSeries(curves: KmCurveRow[]): Array<Record<string, number | null>> {
   const times = new Set<number>();
-  for (const c of curves) for (const p of c.twin_coords) if (p.time <= X_MAX) times.add(p.time);
+  for (const c of curves) for (const p of c.twin_coords) times.add(p.time);
   const sortedTimes = [...times].sort((a, b) => a - b);
 
   return sortedTimes.map((time) => {
@@ -163,6 +170,7 @@ function KmTooltip({ active, payload, label, rows }: TooltipContentProps<ValueTy
 export default function KaplanMeierChart({ series }: KaplanMeierChartProps) {
   const curves = useMemo(() => series.flatMap((s) => s.curves), [series]);
   const data = useMemo(() => toWideSeries(curves), [curves]);
+  const axis = useMemo(() => xAxisFor(curves), [curves]);
   const colors = useMemo(() => armColors(series.map((s) => s.curves)), [series]);
   const drawn = series.map((s, i) => ({ ...s, dash: SERIES_DASH[i] })).filter((s) => s.curves.length);
   const tooltipRows = drawn.flatMap((s) => s.curves.map((c) => ({
@@ -205,9 +213,8 @@ export default function KaplanMeierChart({ series }: KaplanMeierChartProps) {
         <XAxis
           dataKey="time"
           type="number"
-          domain={[0, X_MAX]}
-          ticks={X_TICKS}
-          allowDataOverflow
+          domain={[0, axis.max]}
+          ticks={axis.ticks}
           tick={AXIS_TICK}
           tickLine={{ stroke: GRID }}
           axisLine={{ stroke: GRID }}
