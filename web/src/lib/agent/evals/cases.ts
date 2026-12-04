@@ -641,4 +641,23 @@ export const GOLDEN_CASES: EvalCase[] = [
       answerNot: /\bsampled?\b/i,
     },
   },
+  {
+    // The KM Curves page drawer sends the curves on screen with the question
+    // (describeKmSelection). The answer comes from them: no whole km_curves read.
+    id: 'km-drawer-curves-in-question',
+    category: 'agent-behavior',
+    cancerSlug: CM,
+    question: [
+      'About these digitized-twin KM curves (Progression-free survival; twins are reconstructed from the published figures):',
+      '- Relatlimab + nivolumab (NCT03470922, Fig 1, N Engl J Med 2022;386:24-34.): median 10.12m published, 10.15m twin; twin survival 48% at 12m, 37% at 24m; 355 reconstructed patients.',
+      '- Nivolumab (NCT03470922, Fig 1, N Engl J Med 2022;386:24-34.): median 4.63m published, 4.69m twin; twin survival 36% at 12m, 27% at 24m; 359 reconstructed patients.',
+      'Approximate HR from the twins, Relatlimab + nivolumab vs Nivolumab: 0.76.',
+      '',
+      'Compare these survival curves: where do they separate, cross or plateau, and what does the twin HR suggest?',
+    ].join('\n'),
+    expect: {
+      forbidFilter: { table: 'km_curves' },
+      answer: /0\.76/,
+    },
+  },
 ];
