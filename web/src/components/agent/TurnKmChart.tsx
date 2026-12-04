@@ -4,7 +4,7 @@ import { useState } from 'react';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import { useQuery } from '@tanstack/react-query';
 import { Check, ChevronDown } from 'lucide-react';
-import KaplanMeierChart from '@/components/charts/KaplanMeierChart';
+import KaplanMeierChart, { armColors, Swatch } from '@/components/charts/KaplanMeierChart';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { kmCurvesApi } from '@/lib/api';
 import { kmCurveIds, panelsNamedIn, toKmPanels, type KmPanel } from '@/lib/agent/km-panels';
@@ -35,6 +35,7 @@ export function TurnKmChartView({ panels }: { panels: KmPanel[] }) {
 
   const index = Math.max(0, panels.findIndex((panel) => panel.key === picked));
   const panel = panels[index];
+  const colors = armColors([panel.curves]);
 
   return (
     <section aria-label="Survival curves" className="mt-3 mb-1.5">
@@ -73,6 +74,15 @@ export function TurnKmChartView({ panels }: { panels: KmPanel[] }) {
         </DropdownMenu>
       </div>
       <KaplanMeierChart series={[{ endpoint: panel.endpoint, curves: panel.curves }]} />
+      {/* Every line ends labelled with its endpoint only, so the arms are keyed here. */}
+      <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-1.5 text-[12.5px] text-(--brand-text)">
+        {panel.curves.map((curve) => (
+          <li key={curve.id} className="inline-flex items-center gap-2">
+            <Swatch color={colors.get(curve.id)!} />
+            {curve.arm_name}
+          </li>
+        ))}
+      </ul>
       <p className="mt-1.5 font-mono text-[10px] tracking-[0.04em] text-(--brand-text-muted)">
         Reconstructed from published figures.
       </p>

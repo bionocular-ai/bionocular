@@ -36,6 +36,16 @@ describe('TurnKmChartView', () => {
     expect(html).toContain('Reconstructed from published figures');
   });
 
+  it('keys every line to its arm', () => {
+    const panels = toKmPanels([
+      curve('a', 'Nivolumab + ipilimumab', 'NCT01844505', 'P1'),
+      curve('b', 'Ipilimumab', 'NCT01844505', 'P1'),
+    ]);
+    const html = renderToStaticMarkup(<TurnKmChartView panels={panels} />);
+    expect(html).toContain('Nivolumab + ipilimumab');
+    expect(html).toContain('Ipilimumab');
+  });
+
   it('draws nothing without a panel', () => {
     expect(renderToStaticMarkup(<TurnKmChartView panels={[]} />)).toBe('');
   });

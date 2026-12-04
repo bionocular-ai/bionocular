@@ -72,6 +72,15 @@ describe('toKmPanels', () => {
     expect(panels).toHaveLength(2);
   });
 
+  it('puts the longest follow-up of a trial and endpoint first', () => {
+    const until = (row: KmCurveRow, t: number): KmCurveRow => ({ ...row, twin_coords: [{ time: 0, surv: 100 }, { time: t, surv: 50 }] });
+    const panels = toKmPanels([
+      until(curve('a', 'Nivolumab', 'OS', { publication_id: 'NEJM 2017', comparison_label: 'Fig 1B' }), 36),
+      until(curve('b', 'Nivolumab', 'OS', { publication_id: 'JCO 2022', comparison_label: 'Fig 2B' }), 87),
+    ]);
+    expect(panels.map((p) => p.curves[0].id)).toEqual(['b', 'a']);
+  });
+
   it('leaves out subgroup curves, and a panel of only subgroups', () => {
     expect(toKmPanels([curve('a', 'Dabrafenib, elevated LDH', 'OS'), curve('b', 'Dabrafenib, normal LDH', 'OS')])).toEqual([]);
   });

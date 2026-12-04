@@ -44,12 +44,18 @@ export function isSubgroupArm(armName: string): boolean {
   return armName.includes(', ');
 }
 
+/** Months the panel's longest curve runs: the latest readout of a figure runs furthest. */
+const followUp = (panel: KmPanel) => Math.max(0, ...panel.curves.flatMap((c) => c.twin_coords.map((p) => p.time)));
+
 const endpointRank = (endpoint: string) => {
   const rank = ENDPOINT_ORDER.indexOf(endpoint);
   return rank === -1 ? ENDPOINT_ORDER.length : rank;
 };
 
-/** Overall-population curves grouped by figure, trials in NCT order (no NCT last), OS before PFS. */
+/**
+ * Overall-population curves grouped by figure: trials in NCT order (no NCT last),
+ * OS before PFS, and the longest follow-up of an endpoint first.
+ */
 export function toKmPanels(rows: KmCurveRow[]): KmPanel[] {
   const panels = new Map<string, KmPanel>();
   for (const row of rows) {
@@ -68,7 +74,8 @@ export function toKmPanels(rows: KmCurveRow[]): KmPanel[] {
     (a, b) =>
       (a.nctId === null ? 1 : 0) - (b.nctId === null ? 1 : 0) ||
       (a.nctId ?? '').localeCompare(b.nctId ?? '') ||
-      endpointRank(a.endpoint) - endpointRank(b.endpoint),
+      endpointRank(a.endpoint) - endpointRank(b.endpoint) ||
+      followUp(b) - followUp(a),
   );
 }
 
