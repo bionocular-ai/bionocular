@@ -12,6 +12,7 @@ import { efficacyLinkFor } from '@/lib/agent/efficacy-link';
 import { createMarkdownComponents } from './markdown-components';
 import { ToolStep, type ToolState } from './ToolStep';
 import { TurnTable } from './TurnTable';
+import { TurnKmChart } from './TurnKmChart';
 
 /**
  * One assistant turn, rendered as a single document hung off an evidence rail.
@@ -162,6 +163,10 @@ export function AssistantTurn({ parts, cancerType, isStreaming, rating, onRate }
       {turnTable ? (
         <TurnTable table={turnTable} cancerType={cancerType} efficacyLink={efficacyLink} />
       ) : null}
+
+      {/* After the answer has streamed: the chart keeps the trials the answer
+          names, and a picker that reshuffled as text arrived would move under the reader. */}
+      {!isStreaming ? <TurnKmChart outputs={toolParts.map((part) => part.output)} answer={answer} /> : null}
 
       {isStreaming && parts.length === 0 ? (
         <div className="relative mb-1.5">

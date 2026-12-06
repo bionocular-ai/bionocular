@@ -1,6 +1,6 @@
 ---
 name: trial-outcomes
-description: How to query and read `trial_outcomes` rows - efficacy and safety endpoints per treatment arm, censoring markers, abstracts versus publications. Load before answering any question about ORR, PFS, OS, DoR, response, survival, adverse events, toxicity, or comparing arms.
+description: How to query and read `trial_outcomes` rows - efficacy and safety endpoints per treatment arm, censoring markers, abstracts versus publications. Load before answering any question about ORR, PFS, OS, DoR, response, survival, KM curves, adverse events, toxicity, or comparing arms.
 ---
 
 # Trial outcomes
@@ -126,6 +126,39 @@ but you read every row: cite the readout each number comes from.
   changes the answer (setting, line, a biomarker; the disease skill lists the
   usual ones), answer, state the assumption, and at most end with one short
   question offering the other reading.
+
+## Survival curves
+
+A question about KM curves or survival curves connects three things for the
+same trial and arm: efficacy, safety and the curve.
+
+- Read `km_curves` first, once, with no filter: it is read whole, and every
+  curve is the answer. Then read `trial_outcomes` with `nctIds` set to every
+  NCT id those curves carry, `endpoints: 'both'`, concise detail, `limit: 500`.
+  For "approved" also read `approved_therapies` (read whole) to say which of
+  the curves' regimens are approved. In that order the outcomes table is the
+  one drawn beside the answer.
+- The interface draws the curves of the trials your answer names, from the
+  database. Never describe curve points or read landmarks off a curve; cite
+  `published_median` and `twin_median` (the reconstructed one) with the
+  figure (`comparison_label`) and `reference`.
+- Connect a curve to efficacy and safety only when the rows share the NCT id
+  and the regimen. When the curve and the outcome row come from different
+  publications or dates, name both.
+- Name every trial by its NCT id: the curves drawn are the trials you name.
+- An approved regimen with no curve is listed as having no curve in the
+  database. Curves from different trials are never compared as randomised.
+
+Shape, compact:
+
+1. Headline, 1-2 sentences: the strongest connection the rows show.
+2. Per treatment, one block: efficacy (ORR, CR, median PFS and OS, HR with
+   CI); safety (grade 3+ TRAE, discontinuation); survival curve (published
+   versus reconstructed median, figure). A part with no data is one line
+   saying so.
+3. One connection line per treatment, only what the rows show.
+4. Caveats: cross-trial, differing sources or dates, curves reconstructed
+   from published figures.
 
 ## Answer shape
 

@@ -1487,6 +1487,18 @@ export const kmCurvesApi = {
     return (data ?? []) as KmCurveRow[];
   },
 
+  /** Full curves, points included, for the ids an agent turn read without them. */
+  getByIds: async (ids: string[]): Promise<KmCurveRow[]> => {
+    if (ids.length === 0) return [];
+    const supabase = createClient();
+    const { data, error } = await supabase.from('km_curves').select('*').in('id', ids);
+    if (error) {
+      console.error('[kmCurvesApi.getByIds] query failed:', error.message);
+      return [];
+    }
+    return (data ?? []) as KmCurveRow[];
+  },
+
   /** NCT ids that have reconstructed curves for a cancer type, for cross-hub linking. */
   getNctIdsByCancerType: async (slug: string): Promise<string[]> => {
     const supabase = createClient();
