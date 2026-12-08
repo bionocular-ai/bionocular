@@ -100,6 +100,15 @@ export function createAgent({
 
 export type BionocularAgent = ReturnType<typeof createAgent>;
 
+/** Shown when the model's safety filter declined the turn, which otherwise ends with no text at all. */
+export const DECLINED_NOTICE =
+  "The model's safety filter declined this question, so there is no answer. Try rephrasing it.";
+
+/** The notice to show for a turn that was declined and wrote nothing; undefined for every other turn. */
+export function declinedNotice(finishReason: string, text: string): string | undefined {
+  return finishReason === 'content-filter' && !text.trim() ? DECLINED_NOTICE : undefined;
+}
+
 /** Text of the last user message, which is what a fast path is decided on. */
 export function lastUserText(messages: UIMessage[]): string {
   const last = [...messages].reverse().find((m) => m.role === 'user');

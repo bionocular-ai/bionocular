@@ -10,7 +10,7 @@ import { checkAgentRateLimit } from '@/lib/agent/rate-limit';
 import { persistSession } from '@/lib/agent/persist-session';
 import { resolveModel } from '@/lib/agent/model';
 import { buildAgentTools } from '@/lib/agent/tools';
-import { createAgent, lastUserText, mentionsNct } from '@/lib/agent/agent';
+import { createAgent, declinedNotice, lastUserText, mentionsNct } from '@/lib/agent/agent';
 import type { ModelCallRecord } from '@/lib/agent/model-calls';
 import { buildInstructions, PROMPT_VERSION } from '@/lib/agent/prompts';
 import { pruneHistory } from '@/lib/agent/context';
@@ -132,6 +132,14 @@ export async function POST(req: Request) {
         result.finishReason,
         result.totalUsage,
       ]);
+
+      const notice = declinedNotice(finishReason, text);
+      if (notice) {
+        const id = crypto.randomUUID();
+        writer.write({ type: 'text-start', id });
+        writer.write({ type: 'text-delta', id, delta: notice });
+        writer.write({ type: 'text-end', id });
+      }
 
       // Every identifier the answer names has to have come from a tool result
       // this turn or from retained evidence. An answer is already on screen by
