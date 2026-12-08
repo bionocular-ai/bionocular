@@ -2,6 +2,7 @@ import type { UIMessage } from 'ai';
 import { createClient } from './supabase/client';
 import type { TrialDataFile } from '@/types/analytics';
 import { OUTCOME_SELECT, type OutcomeRow } from './readouts';
+import { KM_OUTCOME_SELECT, withPublicationParams, type KmOutcomeRow } from './km-publication';
 
 export interface Trial {
   id: string;
@@ -1432,14 +1433,14 @@ export interface KmCurveRow {
   endpoint: string;
   twin_coords: KmPoint[];
   published_median: number | null;
-  twin_median: number | null;
   rate_timepoint: number | null;
   published_rate: number | null;
-  twin_rate: number | null;
   median_follow_up: number | null;
-  match_pct: number | null;
-  n_points: number | null;
   reference: string | null;
+  /** From the publication's trial_outcomes arm (withPublicationParams); null when the curve is a subgroup or unmatched. */
+  num_patients?: number | null;
+  hr?: number | null;
+  hr_ci?: string | null;
 }
 
 /** PostgREST returns at most this many rows per request. */
@@ -1469,6 +1470,20 @@ export const readoutsApi = {
   },
 };
 
+/** Curves with their publication's arm N and HR; on a failed outcomes read, the curves alone. */
+async function withPublicationOutcomes(curves: KmCurveRow[]): Promise<KmCurveRow[]> {
+  if (curves.length === 0) return curves;
+  const { data, error } = await createClient()
+    .from('trial_outcomes')
+    .select(KM_OUTCOME_SELECT)
+    .in('publication_id', [...new Set(curves.map((c) => c.publication_id))]);
+  if (error) {
+    console.error('[kmCurvesApi] publication outcomes query failed:', error.message);
+    return curves;
+  }
+  return withPublicationParams(curves, (data ?? []) as KmOutcomeRow[]);
+}
+
 export const kmCurvesApi = {
   /** All reconstructed KM curves for a cancer type, optionally filtered by endpoint. */
   getByCancerType: async (slug: string, endpoint?: string): Promise<KmCurveRow[]> => {
@@ -1484,7 +1499,7 @@ export const kmCurvesApi = {
       console.error('[kmCurvesApi.getByCancerType] query failed:', error.message);
       return [];
     }
-    return (data ?? []) as KmCurveRow[];
+    return withPublicationOutcomes((data ?? []) as KmCurveRow[]);
   },
 
   /** Full curves, points included, for the ids an agent turn read without them. */
@@ -1496,7 +1511,7 @@ export const kmCurvesApi = {
       console.error('[kmCurvesApi.getByIds] query failed:', error.message);
       return [];
     }
-    return (data ?? []) as KmCurveRow[];
+    return withPublicationOutcomes((data ?? []) as KmCurveRow[]);
   },
 
   /** NCT ids that have reconstructed curves for a cancer type, for cross-hub linking. */

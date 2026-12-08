@@ -48,10 +48,8 @@ export function xAxisFor(curves: KmCurveRow[]): { max: number; ticks: number[] }
 export interface KmSeries {
   /** Endpoint code, e.g. "PFS". */
   endpoint: string;
-  /** Reconstructed digitized-twin curves to plot - one line per arm. */
+  /** Curves reconstructed from the published figures - one line per arm. */
   curves: KmCurveRow[];
-  /** Approximate HR shown in the plot's corner when exactly 2 arms are selected. */
-  hr?: { value: number; cmpName: string; refName: string } | null;
 }
 
 interface KaplanMeierChartProps {
@@ -187,24 +185,6 @@ export default function KaplanMeierChart({ series }: KaplanMeierChartProps) {
 
   return (
     <div className="relative w-full">
-      {/* Hazard ratios in the plot's top-right corner, where KM curves rarely run;
-          above the plot on phones, where the corner is too small to hold them.
-          ponytail: fixed corner; an arm holding near 100% late would run under the chips. */}
-      {drawn.some((s) => s.hr) && (
-        <div className="flex justify-center gap-2 pb-2 sm:absolute sm:right-[60px] sm:top-4 sm:z-10 sm:pb-0">
-          {drawn.map((s) => s.hr && (
-            <span
-              key={s.endpoint}
-              className="inline-flex items-baseline gap-1.5 rounded-full bg-(--brand-accent-light) px-2.5 py-1 text-[13px] text-(--brand-primary)"
-            >
-              <span className="font-medium tracking-wide">HR {s.endpoint}</span>
-              <span className="font-semibold tabular-nums">
-                {s.hr.value.toFixed(2)}
-              </span>
-            </span>
-          ))}
-        </div>
-      )}
       {/* Taller on wider screens so the plot keeps a readable aspect (~2:1) and still fits a laptop screen. */}
       <div className="h-[460px] sm:h-[560px]">
       <ResponsiveContainer width="100%" height="100%">

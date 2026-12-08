@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { BadgeCheck, ChevronDown, Lightbulb, ListFilter, Loader2, Scale, Upload } from 'lucide-react';
+import { ChevronDown, Lightbulb, ListFilter, Loader2, Scale, Upload } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,7 +30,7 @@ import type { Suggestion } from '@/components/agent/ChatPanel';
 import { PageHeader } from '@/components/dashboard/PageHeader';
 import { slugToCategory } from '@/lib/dashboard-constants';
 import { cn } from '@/lib/utils';
-import { kmCurvesApi, type KmCurveRow, type KmPoint } from '@/lib/api';
+import { kmCurvesApi, type KmCurveRow } from '@/lib/api';
 import { describeKmSelection } from '@/lib/km-agent';
 import { canonicalEndpoint, ENDPOINT_ORDER, endpointLabel } from '@/lib/km-endpoints';
 import KaplanMeierChart, { armColors, SERIES_DASH, Swatch } from '@/components/charts/KaplanMeierChart';
@@ -38,6 +38,12 @@ import { SurvivalCurveIcon } from '@/components/icons/SurvivalCurveIcon';
 
 function fmt(n: number | null | undefined, suffix = ''): string {
   return n == null ? '—' : `${n}${suffix}`;
+}
+
+/** "0.75 (0.62–0.92)", the CI as the publication's row reports it. */
+function fmtHr(hr: number | null | undefined, ci: string | null | undefined): string {
+  if (hr == null) return '—';
+  return ci ? `${hr} (${ci.replace('-', '–')})` : `${hr}`;
 }
 
 // A "comparison" = one publication + cohort (comparison_label). Arm names are
@@ -50,10 +56,9 @@ const comparisonLabel = (c: KmCurveRow) =>
 function suggestionsFor(n: number): Suggestion[] {
   return [
     ...(n > 1
-      ? [{ label: 'Compare them', icon: Scale, question: 'Compare these survival curves: where do they separate, cross or plateau, and what does the twin HR suggest?' }]
+      ? [{ label: 'Compare them', icon: Scale, question: "Compare these arms' published survival: medians, hazard ratios and landmark rates." }]
       : []),
     { label: 'Key insights', icon: Lightbulb, question: n === 1 ? 'What does this survival curve show?' : 'What are the key insights from these survival curves?' },
-    { label: 'Twin fidelity', icon: BadgeCheck, question: `How closely ${n === 1 ? 'does the digitized twin' : 'do the digitized twins'} match the published results, and where ${n === 1 ? 'does it' : 'do they'} diverge?` },
   ];
 }
 
@@ -62,59 +67,6 @@ const EMPTY_CURVES: KmCurveRow[] = [];
 
 // Sort Relatlimab-Nivolumab first (experimental arm, approved winner in RELATIVITY-047).
 const FIRST_ARM_RE = /relatlimab/i;
-
-// Approximate HR via log-rank O/E (Mantel-Haenszel).
-// cmpArm = numerator, refArm = denominator (higher median = cmp, lower = reference).
-// HR < 1 → cmpArm has lower hazard than refArm (favorable, matches published convention).
-function computeApproxHR(cmpArm: KmCurveRow, refArm: KmCurveRow): number | null {
-  if (!cmpArm.n_points || !refArm.n_points) return null;
-
-  const getSteps = (row: KmCurveRow): Array<{ t: number; d: number }> => {
-    const steps: Array<{ t: number; d: number }> = [];
-    const pts = row.twin_coords;
-    for (let i = 1; i < pts.length; i++) {
-      const drop = pts[i - 1].surv - pts[i].surv;
-      if (drop > 0.1) {
-        steps.push({ t: pts[i].time, d: Math.max(1, Math.round((drop / 100) * row.n_points!)) });
-      }
-    }
-    return steps;
-  };
-
-  const survBefore = (coords: KmPoint[], t: number): number => {
-    let s = 100;
-    for (const pt of coords) {
-      if (pt.time < t) s = pt.surv;
-      else break;
-    }
-    return s;
-  };
-
-  const byTime = new Map<number, { dCmp: number; dRef: number }>();
-  for (const { t, d } of getSteps(cmpArm)) {
-    const e = byTime.get(t) ?? { dCmp: 0, dRef: 0 };
-    e.dCmp += d;
-    byTime.set(t, e);
-  }
-  for (const { t, d } of getSteps(refArm)) {
-    const e = byTime.get(t) ?? { dCmp: 0, dRef: 0 };
-    e.dRef += d;
-    byTime.set(t, e);
-  }
-
-  let OCmp = 0, ECmp = 0;
-  for (const [t, { dCmp, dRef }] of byTime) {
-    const nCmp = Math.round((survBefore(cmpArm.twin_coords, t) / 100) * cmpArm.n_points!);
-    const nRef = Math.round((survBefore(refArm.twin_coords, t) / 100) * refArm.n_points!);
-    const n = nCmp + nRef;
-    if (n === 0) continue;
-    OCmp += dCmp;
-    ECmp += (dCmp + dRef) * (nCmp / n);
-  }
-
-  if (ECmp === 0) return null;
-  return OCmp / ECmp;
-}
 
 const MAX_ARMS = 4;
 
@@ -189,19 +141,6 @@ function useKmPanel(allCurves: KmCurveRow[], endpoints: string[], linkedNctId: s
     [armsForEndpoint, selectedIds]
   );
 
-  // When exactly 2 arms selected, compute approximate HR.
-  // Higher-median arm = cmp (numerator); HR < 1 means cmp has lower hazard (matches published convention).
-  const hrInfo = React.useMemo(() => {
-    if (visibleCurves.length !== 2) return null;
-    const [a, b] = visibleCurves;
-    const medA = a.twin_median ?? a.published_median ?? 0;
-    const medB = b.twin_median ?? b.published_median ?? 0;
-    const [cmp, ref] = medA >= medB ? [a, b] : [b, a];
-    const hr = computeApproxHR(cmp, ref);
-    if (hr == null) return null;
-    return { value: hr, cmpName: cmp.arm_name, refName: ref.arm_name };
-  }, [visibleCurves]);
-
   const toggleId = (id: string) => {
     setSelectedIds((prev) => {
       const next = new Set(prev);
@@ -223,7 +162,6 @@ function useKmPanel(allCurves: KmCurveRow[], endpoints: string[], linkedNctId: s
     armGroups,
     selectedIds,
     visibleCurves,
-    hrInfo,
     toggleId,
     removeId,
     selectAllArms,
@@ -336,10 +274,8 @@ function KmFilters({ panel, endpoints, taken }: { panel: KmPanel; endpoints: str
 }
 
 const HEAD = 'text-xs font-semibold uppercase tracking-[0.08em] text-(--brand-text-muted)';
-// A group header sits centred over its two columns, its rule under them only.
-const PAIR = 'h-8 border-b border-(--brand-border) pb-1 text-center';
 
-/** Every panel's curves on one KM chart, and one published-vs-twin table. */
+/** Every panel's curves on one KM chart, and one table of each publication's numbers. */
 function KmResults({ panels, isLoading }: { panels: KmPanel[]; isLoading: boolean }) {
   const rows = panels.flatMap((p, i) => p.visibleCurves.map((c) => ({ endpoint: p.endpoint, c, dash: SERIES_DASH[i] })));
   // The chart has no legend: each arm's row carries its line, so the table is the key.
@@ -351,9 +287,10 @@ function KmResults({ panels, isLoading }: { panels: KmPanel[]; isLoading: boolea
   const rateLabel = tps.length === 1 ? `Rate @ ${tps[0]}m` : 'Rate';
   const rateMixed = tps.length > 1;
   // Columns no selected arm reports are left out rather than shown as dashes.
-  const hasRate = rows.some(({ c }) => c.published_rate != null || c.twin_rate != null);
+  const hasRate = rows.some(({ c }) => c.published_rate != null);
+  const hasN = rows.some(({ c }) => c.num_patients != null);
+  const hasHr = rows.some(({ c }) => c.hr != null);
   const hasFollowUp = rows.some(({ c }) => c.median_follow_up != null);
-  // The twin's match to the published curve is the column to read: set a weight up in teal.
 
   // Rate value with a per-arm timepoint suffix when the selection mixes timepoints.
   const fmtRate = (value: number | null | undefined, tp: number | null | undefined) =>
@@ -396,33 +333,26 @@ function KmResults({ panels, isLoading }: { panels: KmPanel[]; isLoading: boolea
             </div>
           ) : (
             <KaplanMeierChart
-              series={panels.map((p) => ({ endpoint: p.endpoint, curves: p.visibleCurves, hr: p.hrInfo }))}
+              series={panels.map((p) => ({ endpoint: p.endpoint, curves: p.visibleCurves }))}
             />
           )}
         </CardContent>
       </Card>
 
-      {/* Table: published vs digitized-twin */}
+      {/* Table: each arm's numbers as its publication reports them */}
       <Card className="mt-6 border-(--brand-border) bg-(--brand-surface) shadow-[0_1px_2px_rgba(16,43,54,0.04)]">
         <CardContent className="overflow-x-auto pt-6">
           <Table>
-            {/* Published-vs-twin pairs share one group header (Median, Rate) over
-                Published | Twin sub-headers; every other column spans both header rows. */}
             <TableHeader className="bg-(--brand-bg)">
-              <TableRow className="border-0 hover:bg-transparent">
-                <TableHead rowSpan={2} className={HEAD}>Endpoint</TableHead>
-                <TableHead rowSpan={2} className={HEAD}>Treatment Arm</TableHead>
-                <TableHead colSpan={2} className={cn(HEAD, PAIR)}>Median</TableHead>
-                {hasRate && <TableHead colSpan={2} className={cn(HEAD, PAIR)}>{rateLabel}</TableHead>}
-                {hasFollowUp && <TableHead rowSpan={2} className={HEAD}>Med. Follow-up</TableHead>}
-                <TableHead rowSpan={2} className={cn(HEAD, 'text-(--brand-primary)')}>Digitized Twin Status</TableHead>
-                <TableHead rowSpan={2} className={HEAD}>Reference</TableHead>
-              </TableRow>
               <TableRow className="border-b border-(--brand-border) hover:bg-transparent">
-                <TableHead className={cn(HEAD, 'h-8')}>Published</TableHead>
-                <TableHead className={cn(HEAD, 'h-8')}>Twin</TableHead>
-                {hasRate && <TableHead className={cn(HEAD, 'h-8')}>Published</TableHead>}
-                {hasRate && <TableHead className={cn(HEAD, 'h-8')}>Twin</TableHead>}
+                <TableHead className={HEAD}>Endpoint</TableHead>
+                <TableHead className={HEAD}>Treatment Arm</TableHead>
+                {hasN && <TableHead className={HEAD}>N</TableHead>}
+                <TableHead className={HEAD}>Median</TableHead>
+                {hasRate && <TableHead className={HEAD}>{rateLabel}</TableHead>}
+                {hasHr && <TableHead className={HEAD}>HR (95% CI)</TableHead>}
+                {hasFollowUp && <TableHead className={HEAD}>Med. Follow-up</TableHead>}
+                <TableHead className={HEAD}>Reference</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -435,16 +365,11 @@ function KmResults({ panels, isLoading }: { panels: KmPanel[]; isLoading: boolea
                       {c.arm_name}
                     </span>
                   </TableCell>
+                  {hasN && <TableCell className="tabular-nums">{fmt(c.num_patients)}</TableCell>}
                   <TableCell className="tabular-nums">{fmt(c.published_median, 'm')}</TableCell>
-                  <TableCell className="tabular-nums">{fmt(c.twin_median, 'm')}</TableCell>
                   {hasRate && <TableCell className="tabular-nums">{fmtRate(c.published_rate, c.rate_timepoint)}</TableCell>}
-                  {hasRate && <TableCell className="tabular-nums">{fmtRate(c.twin_rate, c.rate_timepoint)}</TableCell>}
+                  {hasHr && <TableCell className="tabular-nums">{fmtHr(c.hr, c.hr_ci)}</TableCell>}
                   {hasFollowUp && <TableCell className="tabular-nums">{fmt(c.median_follow_up, 'm')}</TableCell>}
-                  <TableCell className="font-medium tabular-nums text-(--brand-primary)">
-                    {c.match_pct == null
-                      ? '—'
-                      : `${c.match_pct}% Match${c.n_points != null ? ` (${c.n_points} pts)` : ''}`}
-                  </TableCell>
                   <TableCell className="max-w-[220px] truncate">
                     {c.reference
                       ? /^https?:\/\//.test(c.reference)
@@ -512,7 +437,7 @@ export default function HeadToHeadEfficacyPage() {
         <PageHeader
           category={slugToCategory(categorySlug)}
           title="KM Curves Intelligence"
-          description="Reconstructed digitized-twin Kaplan–Meier survival curves by treatment arm, head-to-head across publications and cohorts."
+          description="Kaplan–Meier survival curves by treatment arm, reconstructed from published figures, head-to-head across publications and cohorts."
           right={
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-[auto_auto]">
               {panels.map((p, i) => (
@@ -534,7 +459,7 @@ export default function HeadToHeadEfficacyPage() {
         )}
         contextPrefix={panels
           .filter((p) => p.visibleCurves.length)
-          .map((p) => describeKmSelection(endpointLabel(p.endpoint), p.visibleCurves, p.hrInfo))
+          .map((p) => describeKmSelection(endpointLabel(p.endpoint), p.visibleCurves))
           .join('\n\n')}
         suggestions={suggestionsFor(selectedCurves.length)}
         onRemove={(id) => panels.forEach((p) => p.removeId(id))}
