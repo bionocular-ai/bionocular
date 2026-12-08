@@ -29,6 +29,19 @@ describe('armColors', () => {
     expect(colors.get('os-rn')).not.toBe(colors.get('os-n'));
   });
 
+  it("gives a trial's arm one color across its publications", () => {
+    const colors = armColors([
+      [{ ...curve('os-i', 'Ipilimumab', 'OS'), publication_id: 'J Clin Oncol 40:127-137.' }],
+      [{ ...curve('pfs-i', 'Ipilimumab', 'PFS'), publication_id: 'N Engl J Med 2019;381:1535-46.' }],
+    ]);
+    expect(colors.get('pfs-i')).toBe(colors.get('os-i'));
+  });
+
+  it('keeps same-named arms of two trials apart', () => {
+    const colors = armColors([[curve('a', 'Nivolumab', 'OS'), { ...curve('b', 'Nivolumab', 'OS'), nct_id: 'NCT01721772' }]]);
+    expect(colors.get('a')).not.toBe(colors.get('b'));
+  });
+
   it('keeps same-named arms from two cohorts of one endpoint apart', () => {
     const colors = armColors([
       [curve('a', 'nivolumab', 'PFS', 'LAG-3 <1'), curve('b', 'nivolumab', 'PFS', 'LAG-3 >=1')],

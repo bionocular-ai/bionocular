@@ -53,19 +53,22 @@ export interface KmSeries {
 }
 
 interface KaplanMeierChartProps {
-  /** Up to two endpoints sharing the axes; the second is drawn dashed. */
+  /** Up to four series sharing the axes, each in its own line style. */
   series: KmSeries[];
+  /** The key's colors, when arms can be hidden: recoloring from the visible arms alone would shift them. */
+  colors?: Map<string, string>;
 }
 
-// Line style per endpoint, by series position.
-export const SERIES_DASH = [undefined, '6 4'];
+// Line style per series, by position: the KM page's two endpoints, or up to four figures under an agent answer.
+export const SERIES_DASH = [undefined, '6 4', '2 3', '10 3 2 3'];
 
 /**
- * Series color per curve id, given each endpoint's curves. An arm keeps one
- * color across endpoints so its OS and PFS curves read as the same arm. The arm
- * is publication + arm name: comparison_label is the figure panel (Fig 1A), which
- * differs between endpoints. Same-named arms within one endpoint (two cohorts)
- * pair up across endpoints in order.
+ * Series color per curve id, given each series' curves. An arm keeps one color
+ * across endpoints and figures so its OS and PFS curves read as the same arm,
+ * even when they come from different papers of the trial. The arm is trial (the
+ * publication when there is no NCT id) + arm name: comparison_label is the
+ * figure panel (Fig 1A), which differs between endpoints. Same-named arms within
+ * one series (two cohorts) pair up across series in order.
  */
 export function armColors(series: KmCurveRow[][]): Map<string, string> {
   const armIndex = new Map<string, number>();
@@ -73,7 +76,7 @@ export function armColors(series: KmCurveRow[][]): Map<string, string> {
   for (const curves of series) {
     const seen = new Map<string, number>();
     for (const c of curves) {
-      const name = `${c.publication_id}||${c.arm_name}`;
+      const name = `${c.nct_id ?? c.publication_id}||${c.arm_name}`;
       const n = seen.get(name) ?? 0;
       seen.set(name, n + 1);
       const arm = `${name}||${n}`;
@@ -165,11 +168,11 @@ function KmTooltip({ active, payload, label, rows }: TooltipContentProps<ValueTy
   );
 }
 
-export default function KaplanMeierChart({ series }: KaplanMeierChartProps) {
+export default function KaplanMeierChart({ series, colors: keyColors }: KaplanMeierChartProps) {
   const curves = useMemo(() => series.flatMap((s) => s.curves), [series]);
   const data = useMemo(() => toWideSeries(curves), [curves]);
   const axis = useMemo(() => xAxisFor(curves), [curves]);
-  const colors = useMemo(() => armColors(series.map((s) => s.curves)), [series]);
+  const colors = useMemo(() => keyColors ?? armColors(series.map((s) => s.curves)), [keyColors, series]);
   const drawn = series.map((s, i) => ({ ...s, dash: SERIES_DASH[i] })).filter((s) => s.curves.length);
   const tooltipRows = drawn.flatMap((s) => s.curves.map((c) => ({
     id: c.id, endpoint: s.endpoint, arm: c.arm_name, color: colors.get(c.id)!, dash: s.dash,

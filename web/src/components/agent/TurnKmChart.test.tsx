@@ -2,9 +2,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { KmCurveRow } from '@/lib/api';
 import { toKmPanels } from '@/lib/agent/km-panels';
-import { TurnKmChartView } from './TurnKmChart';
+import { pickedSeries, TurnKmChartView } from './TurnKmChart';
 
-const curve = (id: string, arm_name: string, nct_id: string, publication_id: string): KmCurveRow => ({
+const curve = (id: string, arm_name: string, nct_id: string, publication_id: string, num_patients: number | null = null): KmCurveRow => ({
   id,
   publication_id,
   nct_id,
@@ -18,6 +18,7 @@ const curve = (id: string, arm_name: string, nct_id: string, publication_id: str
   published_rate: null,
   median_follow_up: null,
   reference: null,
+  num_patients,
 });
 
 describe('TurnKmChartView', () => {
@@ -28,7 +29,7 @@ describe('TurnKmChartView', () => {
     ]);
     const html = renderToStaticMarkup(<TurnKmChartView panels={panels} />);
     expect(html).toContain(panels[0].label);
-    expect(html).toContain('1 of 2');
+    expect(html).toContain('1 of 2 figures');
     expect(html).toContain('Reconstructed from published figures');
   });
 
@@ -44,5 +45,49 @@ describe('TurnKmChartView', () => {
 
   it('draws nothing without a panel', () => {
     expect(renderToStaticMarkup(<TurnKmChartView panels={[]} />)).toBe('');
+  });
+
+  it('opens with the first figure and every one of its arms checked', () => {
+    const panels = toKmPanels([
+      curve('a', 'Nivolumab + ipilimumab', 'NCT01844505', 'P1', 314),
+      curve('b', 'Ipilimumab', 'NCT01844505', 'P1'),
+      curve('c', 'Relatlimab + nivolumab', 'NCT03470922', 'P2'),
+    ]);
+    const html = renderToStaticMarkup(<TurnKmChartView panels={panels} />);
+    expect(html.match(/<input type="checkbox"[^>]*checked=""/g)).toHaveLength(2);
+    expect(html).toContain('N=314');
+    expect(html).not.toContain('Relatlimab + nivolumab');
+  });
+
+  it('says when the curves come from different trials', () => {
+    const panels = toKmPanels([
+      curve('a', 'Nivolumab + ipilimumab', 'NCT01844505', 'P1'),
+      curve('c', 'Relatlimab + nivolumab', 'NCT03470922', 'P2'),
+    ]);
+    const html = renderToStaticMarkup(<TurnKmChartView panels={panels} initialPicked={panels.map((p) => p.key)} />);
+    expect(html).toContain('not a randomised comparison');
+  });
+});
+
+describe('pickedSeries', () => {
+  const panels = toKmPanels([
+    curve('a', 'Nivolumab + ipilimumab', 'NCT01844505', 'P1'),
+    curve('b', 'Ipilimumab', 'NCT01844505', 'P1'),
+    curve('c', 'Relatlimab + nivolumab', 'NCT03470922', 'P2'),
+  ]);
+
+  it('overlays a second figure as its own series', () => {
+    const series = pickedSeries(panels, [panels[0].key, panels[1].key], new Set());
+    expect(series.map((s) => s.curves.map((c) => c.id))).toEqual([['a', 'b'], ['c']]);
+  });
+
+  it('leaves out an unchecked arm and keeps the figure', () => {
+    const series = pickedSeries(panels, [panels[0].key], new Set(['b']));
+    expect(series.map((s) => s.curves.map((c) => c.id))).toEqual([['a']]);
+  });
+
+  it('follows the order the figures were picked in', () => {
+    const series = pickedSeries(panels, [panels[1].key, panels[0].key], new Set());
+    expect(series[0].curves[0].id).toBe('c');
   });
 });
