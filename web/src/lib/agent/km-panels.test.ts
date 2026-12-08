@@ -17,13 +17,9 @@ const curve = (
   endpoint,
   twin_coords: [],
   published_median: null,
-  twin_median: null,
   rate_timepoint: null,
   published_rate: null,
-  twin_rate: null,
   median_follow_up: null,
-  match_pct: null,
-  n_points: null,
   reference: null,
 });
 

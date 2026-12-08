@@ -14,13 +14,9 @@ const curve = (id: string, arm_name: string, nct_id: string, publication_id: str
   endpoint: 'OS',
   twin_coords: [{ time: 0, surv: 100 }, { time: 60, surv: 52 }],
   published_median: null,
-  twin_median: null,
   rate_timepoint: null,
   published_rate: null,
-  twin_rate: null,
   median_follow_up: null,
-  match_pct: null,
-  n_points: null,
   reference: null,
 });
 

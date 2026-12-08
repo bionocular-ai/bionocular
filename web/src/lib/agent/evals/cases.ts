@@ -648,16 +648,16 @@ export const GOLDEN_CASES: EvalCase[] = [
     category: 'agent-behavior',
     cancerSlug: CM,
     question: [
-      'About these digitized-twin KM curves (Progression-free survival; twins are reconstructed from the published figures):',
-      '- Relatlimab + nivolumab (NCT03470922, Fig 1, N Engl J Med 2022;386:24-34.): median 10.12m published, 10.15m twin; twin survival 48% at 12m, 37% at 24m; 355 reconstructed patients.',
-      '- Nivolumab (NCT03470922, Fig 1, N Engl J Med 2022;386:24-34.): median 4.63m published, 4.69m twin; twin survival 36% at 12m, 27% at 24m; 359 reconstructed patients.',
-      'Approximate HR from the twins, Relatlimab + nivolumab vs Nivolumab: 0.76.',
+      'About these KM curves (Progression-free survival; published values, curves reconstructed from the published figures):',
+      '- Relatlimab + nivolumab (NCT03470922, Fig 1, N Engl J Med 2022;386:24-34.): N=355; median 10.12m; HR 0.75 (95% CI 0.62-0.92).',
+      '- Nivolumab (NCT03470922, Fig 1, N Engl J Med 2022;386:24-34.): N=359; median 4.63m.',
       '',
-      'Compare these survival curves: where do they separate, cross or plateau, and what does the twin HR suggest?',
+      "Compare these arms' published survival: medians, hazard ratios and landmark rates.",
     ].join('\n'),
     expect: {
       forbidFilter: { table: 'km_curves' },
-      answer: /0\.76/,
+      answer: /0\.75/,
+      answerNot: /twin/i,
     },
   },
 ];

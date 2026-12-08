@@ -140,8 +140,9 @@ same trial and arm: efficacy, safety and the curve.
   one drawn beside the answer.
 - The interface draws the curves of the trials your answer names, from the
   database. Never describe curve points or read landmarks off a curve; cite
-  `published_median` and `twin_median` (the reconstructed one) with the
-  figure (`comparison_label`) and `reference`.
+  `published_median` and `published_rate` with the figure
+  (`comparison_label`) and `reference`. Arm size and hazard ratio come from
+  the `trial_outcomes` row of the same publication and arm.
 - Connect a curve to efficacy and safety only when the rows share the NCT id
   and the regimen. When the curve and the outcome row come from different
   publications or dates, name both.
@@ -154,7 +155,7 @@ Shape, compact:
 1. Headline, 1-2 sentences: the strongest connection the rows show.
 2. Per treatment, one block: efficacy (ORR, CR, median PFS and OS, HR with
    CI); safety (grade 3+ TRAE, discontinuation); survival curve (published
-   versus reconstructed median, figure). A part with no data is one line
+   median, figure). A part with no data is one line
    saying so.
 3. One connection line per treatment, only what the rows show.
 4. Caveats: cross-trial, differing sources or dates, curves reconstructed

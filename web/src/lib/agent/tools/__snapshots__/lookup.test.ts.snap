@@ -125,7 +125,7 @@ exports[`lookup_trial per session > melanoma lookup is unchanged 1`] = `
           "nullsFirst": false,
         },
       ],
-      "projection": "id, nct_id, publication_id, cancer_type, comparison_label, arm_name, endpoint, published_median, twin_median, rate_timepoint, published_rate, twin_rate, median_follow_up, match_pct, n_points, reference",
+      "projection": "id, nct_id, publication_id, cancer_type, comparison_label, arm_name, endpoint, published_median, rate_timepoint, published_rate, median_follow_up, reference",
       "table": "km_curves",
     },
     {
