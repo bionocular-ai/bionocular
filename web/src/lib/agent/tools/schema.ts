@@ -419,8 +419,7 @@ const TABLE_DEFINITIONS = {
     ],
     projection:
       'id, nct_id, publication_id, cancer_type, comparison_label, arm_name, endpoint, ' +
-      'published_median, twin_median, rate_timepoint, published_rate, twin_rate, ' +
-      'median_follow_up, match_pct, n_points, reference',
+      'published_median, rate_timepoint, published_rate, median_follow_up, reference',
     filters: { drug: { column: 'arm_name', kind: 'scalar' } },
     // A curve question is answered by every curve, so the scan is the answer:
     // 181 rows, about 77k chars, in cutaneous melanoma (measured 2026-12-04),
