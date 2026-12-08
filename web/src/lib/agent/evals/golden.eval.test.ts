@@ -22,7 +22,7 @@ import { holdVertexLock } from './vertex-lock';
  * skipped, and the report says `aborted_rate_limited` - a refused case is not
  * a model failure and never counts as one.
  *
- *   EVAL_MODELS=gemini-3.8-flash,haiku-4.5 npm run test:evals
+ *   EVAL_MODELS=haiku-5.5,gemini-3.8-flash npm run test:evals
  */
 const MODEL_NAMES = (process.env.EVAL_MODELS ?? resolveModel().name).split(',').map((s) => s.trim());
 const CASE_FILTER = process.env.EVAL_CASES?.split(',').map((s) => s.trim());

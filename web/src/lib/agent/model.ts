@@ -36,8 +36,10 @@ export interface AgentModelSpec {
 }
 
 /**
- * Haiku 4.5 supports extended thinking but leaves it off unless asked, and
- * `@ai-sdk/anthropic` builds the `thinking` field only for `enabled` and
+ * Haiku 4.5 leaves thinking off unless asked; Haiku 5.5 turns it on unless
+ * told otherwise. Off is the choice for both: `pruneHistory` rewrites earlier
+ * turns, and Haiku 5.5 may reject replayed thinking blocks whose history
+ * changed. `@ai-sdk/anthropic` builds the `thinking` field only for `enabled` and
  * `adaptive`, dropping `disabled` on the floor. So "off" has to go on the wire
  * by hand: without it the request carries no `thinking` field at all, which is
  * model-default rather than a stated choice, and on Sonnet 5 that default ate
@@ -92,6 +94,14 @@ export const MODELS: Record<string, AgentModelSpec> = {
     pricing: { inputPer1M: 1, outputPer1M: 5 },
     create: () => anthropic('claude-haiku-4-5-20251001'),
   },
+  'haiku-5.5': {
+    name: 'haiku-5.5',
+    provider: 'anthropic',
+    id: 'claude-haiku-5-5',
+    // shortcut: the <=100K-token rate card; prompts over 100K bill at $0.50/$2.50, so long runs are underestimated.
+    pricing: { inputPer1M: 0.1, outputPer1M: 0.5 },
+    create: () => anthropic('claude-haiku-5-5'),
+  },
 };
 
 /**
@@ -124,7 +134,7 @@ export function onFlexLane(spec: AgentModelSpec): AgentModelSpec {
   };
 }
 
-export const DEFAULT_MODEL_NAME = 'gemini-3.8-flash';
+export const DEFAULT_MODEL_NAME = 'haiku-5.5';
 
 export function resolveModel(name: string = process.env.AGENT_MODEL ?? DEFAULT_MODEL_NAME): AgentModelSpec {
   const spec = MODELS[name];
