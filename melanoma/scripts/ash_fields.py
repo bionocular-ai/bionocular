@@ -151,6 +151,7 @@ class Cell(BaseModel):
 
 class RateCell(Cell):
     n: str  # patients the rate is over, when the abstract states it
+    events: str  # patients with the event, when the abstract states it
 
 
 class ArmItem(BaseModel):
@@ -235,6 +236,7 @@ def response_model(
             context=(str, ...),
             detail=(str, ...),
             n=(str, ...),
+            events=(str, ...),
             quote=(str, ...),
             derived=(bool, ...),
         )
@@ -250,6 +252,7 @@ def response_model(
             value=(str, ...),
             context=(str, ...),
             n=(str, ...),
+            events=(str, ...),
             quote=(str, ...),
         )
         defs: dict[str, Any] = {f.key: (_cell_type(family, f), ...) for f in fields}
@@ -344,7 +347,8 @@ _RULES = """RULES
 6. Extract the analysis this abstract reports. Ignore results from an earlier analysis that the abstract quotes as background ("in the primary analysis", "previously reported").
 7. One measure, one field. Never put EFS in a PFS field, a CR rate in ORR, or an MRD rate in a response field. If no field fits, leave it out.
 8. extra: further values of THESE fields that the field cannot hold: a subgroup, a second population (evaluable vs ITT), a second analysis, the dose or schedule of each drug in a combination (context names the drug). Give field, value, context (who or when), n, and quote. Never drop a second value; never put the arm's own value here. If the abstract gives a field only for subgroups (therapy-related vs de novo, by mutation, by age) and never for the whole arm, leave the field empty and put each subgroup's value in extra with its context. An extra must be the SAME measure as its field and, for a field with a timepoint, the SAME timepoint: a 30-month PFS rate is not a "PFS rate 24 mo" or "PFS rate 36 mo" value, one adverse event's rate is not a "Grade >=3 AEs" value, PFS is not TTP or EFS. If no field is that exact measure, leave the value out.
-9. n: for a percent value (on an arm, in pooled or in extra), the number of patients the rate is over, when the abstract states it for that rate or its population ("8 of 21" -> "21", "among 20 evaluable patients, ..." -> "20"). Never work it out from the percent. "" when the abstract does not state it and for every other kind of field."""
+9. n: for a percent value (on an arm, in pooled or in extra), the number of patients the rate is over, when the abstract states it for that rate or its population ("8 of 21" -> "21", "among 20 evaluable patients, ..." -> "20"). Never work it out from the percent. "" when the abstract does not state it and for every other kind of field.
+   events: for the same values, the number of patients with the event when the abstract states it ("8 of 21" -> "8"). Never work it out from the percent. "" otherwise."""
 
 _EXAMPLES = """EXAMPLE 1 (invented)
 Text: "In the primary analysis (median follow-up 18 months) PFS HR was 0.60 (P<0.001). Here we report the final analysis. At a median follow-up of 40 months, median PFS was 30.1 months with zorvamab vs 14.2 months with placebo (HR 0.55; 95% CI 0.41-0.74). In patients aged >=75, median PFS was 22.0 vs 11.0 months."
@@ -353,7 +357,7 @@ arm_2 placebo: median_pfs {value "14.2", ...}; no hazard ratio fields.
 
 EXAMPLE 2 (invented)
 Text: "Twelve patients received telnotug + drug A and nine received telnotug + drug B. Results combine both cohorts. CRS occurred in 8 of 21 patients. No ICANS was observed."
-pooled: [{field "crs_any_grade", value "38.1", context "", n "21", quote "CRS occurred in 8 of 21 patients", derived true}, {field "icans_any_grade", value "0", context "", n "", quote "No ICANS was observed", derived true}]. On both arms crs_any_grade and icans_any_grade stay empty. patients_treated: arm_1 "12", arm_2 "9".
+pooled: [{field "crs_any_grade", value "38.1", context "", n "21", events "8", quote "CRS occurred in 8 of 21 patients", derived true}, {field "icans_any_grade", value "0", context "", n "", events "", quote "No ICANS was observed", derived true}]. On both arms crs_any_grade and icans_any_grade stay empty. patients_treated: arm_1 "12", arm_2 "9".
 
 EXAMPLE 3 (invented)
 Text: "Of 300 patients given intensive chemotherapy, 40 had secondary AML. 3-year OS was 45% in secondary AML vs 60% in de novo AML (p=0.02)."

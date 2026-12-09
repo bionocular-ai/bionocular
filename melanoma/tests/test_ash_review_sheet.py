@@ -61,6 +61,8 @@ RESULTS: dict[str, Any] = {
                             "field": "orr",
                             "value": "70",
                             "context": "evaluable",
+                            "n": "20",
+                            "events": "14",
                             "detail": "",
                             "quote": "q",
                             "derived": False,
@@ -165,6 +167,9 @@ def test_rows_fields_extras_and_missed() -> None:
     assert _one(rows, kind="missed")["value"] == "40"
     pooled = _one(rows, kind="pooled")
     assert pooled["arm"] == "pooled (all arms)" and pooled["context"] == "evaluable"
+    # the quote "q" does not write 14: a count not in its quote is blanked
+    assert (pooled["n"], pooled["events"]) == ("20", "")
+    assert orr["events"] == ""  # a cell from before events existed
 
 
 def test_summary_counts() -> None:

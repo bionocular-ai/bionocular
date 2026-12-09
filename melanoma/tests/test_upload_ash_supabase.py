@@ -27,7 +27,7 @@ COLUMNS = dict(
 )
 VAL_KEYS = {
     "trial_outcome_id", "source_type", "source_id", "source_url", "nct_id", "cancer_type",
-    "field_key", "context", "value_text", "value_num", "qualifier", "n", "detail",
+    "field_key", "context", "value_text", "value_num", "qualifier", "n", "events", "detail",
     "derived", "origin", "caveat",
 }  # fmt: skip
 NUMERIC = {"percent", "months", "months_or_nr", "count", "number", "p_value"}
@@ -366,3 +366,28 @@ def test_nct_check_queries_in_chunks_of_200():
     assert missing_ncts(sb, payloads) == ["NCT00000007", "NCT00000420"]
     assert len(sb.in_calls) == 3 and all(len(c) <= 200 for c in sb.in_calls)
     assert sorted(n for c in sb.in_calls for n in c) == ncts
+
+
+def test_event_counts_and_mismatch_caveat():
+    _, vals = _payload("3")
+    assert {v["events"] for v in vals} == {None}  # records from before events
+    recs = copy.deepcopy(_abstract("3"))
+    [cr] = [r for r in recs if r["field_key"] == "cr_rate"]
+    cr.update(n=21, events=8, value_text="45", caveat=None)
+    [v] = [v for v in abstract_payload(recs)[1] if v["field_key"] == "cr_rate"]
+    assert (v["events"], v["n"]) == (8, 21)
+    assert v["caveat"] == "reported rate and counts disagree"
+    cr.update(value_text="38.1", caveat="possible source error")
+    [v] = [v for v in abstract_payload(recs)[1] if v["field_key"] == "cr_rate"]
+    assert v["caveat"] == "possible source error"
+    cr.update(value_text="45")
+    [v] = [v for v in abstract_payload(recs)[1] if v["field_key"] == "cr_rate"]
+    assert v["caveat"] == "possible source error; reported rate and counts disagree"
+
+
+def test_no_count_caveat_on_a_field_that_is_not_a_rate():
+    recs = copy.deepcopy(_abstract("3"))
+    [os_] = [r for r in recs if r["field_key"] == "median_os"]
+    os_.update(n=21, events=3, caveat=None)
+    [v] = [v for v in abstract_payload(recs)[1] if v["field_key"] == "median_os"]
+    assert v["caveat"] is None

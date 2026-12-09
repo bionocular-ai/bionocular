@@ -7,9 +7,11 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 from ash_checks import (  # noqa: E402
     cell_flags,
+    count_mismatch,
     quote_found,
     same_on_arms,
     timepoint_in_quote,
+    written_events,
 )
 from ash_fields import Family, SheetField  # noqa: E402
 
@@ -173,3 +175,60 @@ def test_an_nct_number_is_not_a_trial_name():
     q = "CARTITUDE-4 (NCT04181827) randomized patients"
     assert cell_flags(f, _cell("CARTITUDE-4", q), q) == []
     assert cell_flags(f, _cell("NCT04181827", q), q) == ["nct_as_trial_name"]
+
+
+def test_rmst_needs_rmst_in_quote():
+    f = _f("RMST PFS", "months")
+    median = "median PFS was 14.2 months"
+    rmst = "24-month RMST for PFS was 18.0 months"
+    assert "measure_not_in_quote" in cell_flags(f, _cell("14.2", median), median)
+    assert "measure_not_in_quote" not in cell_flags(f, _cell("18.0", rmst), rmst)
+
+
+def test_count_mismatch():
+    assert not count_mismatch("38.1", 8, 21)
+    assert not count_mismatch("38", 8, 21)  # whole-percent rounding
+    assert count_mismatch("45", 8, 21)
+    assert count_mismatch("50", 30, 21)  # events above n
+    assert not count_mismatch("45", None, 21)  # nothing to compare
+    assert not count_mismatch("45", 8, None)
+    assert not count_mismatch("NR", 8, 21)
+    assert not count_mismatch("0", 0, 0)  # no patients, no rate to compare
+
+
+def test_event_count_flags():
+    crs = _f("CRS any grade", "percent")
+    quote = "CRS in 8 of 21 patients"
+    wrong_rate = _cell("45", quote, derived=True, n="21", events="8")
+    assert "count_mismatch" in cell_flags(crs, wrong_rate, TEXT)
+    unwritten = _cell("38.1", quote, derived=True, n="21", events="9")
+    assert "events_not_in_quote" in cell_flags(crs, unwritten, TEXT)
+    right = _cell("38.1", quote, derived=True, n="21", events="8")
+    assert cell_flags(crs, right, TEXT) == []
+
+
+def test_event_count_must_be_in_its_quote():
+    text = "Of 21 patients, CRS occurred in 38.1%. Median follow-up 8 months."
+    crs = _f("CRS any grade", "percent")
+    cell = _cell("38.1", "CRS occurred in 38.1%", n="21", events="8")
+    assert "events_not_in_quote" in cell_flags(crs, cell, text)  # 8 is elsewhere
+    assert written_events(cell) == ""
+    assert written_events(_cell("38.1", "CRS in 8 of 21", events="8")) == "8"
+    assert written_events(_cell("38.1", "CRS in 8 of 21", events="²")) == ""
+
+
+def test_count_above_n_flags_whatever_the_value():
+    assert count_mismatch("<1", 30, 21)
+    assert count_mismatch("NR", 30, 21)
+
+
+def test_counts_checked_on_rates_only():
+    count = _f("Patients treated", "count")
+    cell = _cell("3", "3 of 21 patients were treated", n="21", events="3")
+    assert "count_mismatch" not in cell_flags(count, cell, cell["quote"])
+
+
+def test_superscript_count_does_not_crash():
+    crs = _f("CRS any grade", "percent")
+    cell = _cell("38.1", "CRS in 8 of 21²", n="21", events="²")
+    assert "events_not_in_quote" in cell_flags(crs, cell, cell["quote"])

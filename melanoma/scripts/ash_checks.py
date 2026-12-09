@@ -41,6 +41,7 @@ _STRAY = " \t\n,;:\u060c\u061b\u3001\uff0c"
 DROP_EXTRA = {"timepoint_not_in_quote", "not_overall_ae", "mean_not_median"}
 # The words a quote must contain for a field about that measure.
 _MEASURES = (
+    (r"\bRMST\b", r"RMST|restricted mean"),
     (r"\bPFS\b", r"PFS|progression[- ]free"),
     (r"\bOS\b", r"\bOS\b|overall survival|death"),
     (r"\bEFS\b", r"EFS|event[- ]free"),
@@ -90,6 +91,30 @@ def quote_found(quote: str, text: str) -> bool:
     return bool(q) and q in _norm(text)
 
 
+def writes_number(n: str, text: str) -> bool:
+    """n is a whole number the text writes, not a digit inside a larger number."""
+    return n.isdecimal() and bool(re.search(rf"(?<![\d.,]){n}(?![\d]|[.,]\d)", text))
+
+
+def count_mismatch(value: str, events: int | None, n: int | None) -> bool:
+    """The rate and its counts disagree: more events than patients, or a percent more
+    than 1 point from events/n (abstracts round to whole or one-decimal percents)."""
+    if events is None or not n:
+        return False
+    if events > n:
+        return True
+    if not re.fullmatch(_NUM, value.strip()):
+        return False
+    return abs(100 * events / n - float(value)) > 1.0
+
+
+def written_events(cell: dict[str, Any]) -> str:
+    """The cell's event count if its own quote writes it, else "": a count worked out
+    from the percent always agrees with it, so only the quote can catch one."""
+    events = str(cell.get("events") or "").strip()
+    return events if writes_number(events, _norm(cell.get("quote") or "")) else ""
+
+
 def cell_flags(field: SheetField, cell: dict[str, Any], text: str) -> list[str]:
     """Flags for one filled value. Empty list means nothing to look at."""
     value, quote = str(cell["value"]).strip(), cell["quote"]
@@ -125,6 +150,18 @@ def cell_flags(field: SheetField, cell: dict[str, Any], text: str) -> list[str]:
             text
         ):
             flags.append("ae_class_not_in_abstract")
+    if str(cell.get("events") or "").strip():
+        events = written_events(cell)
+        if not events:
+            flags.append("events_not_in_quote")
+        n = str(cell.get("n") or "").strip()
+        if (
+            events
+            and field.value_type == "percent"
+            and n.isdecimal()
+            and count_mismatch(value, int(events), int(n))
+        ):
+            flags.append("count_mismatch")
     if field.name == "Evidence" and not threshold_in_quote(value, quote):
         flags.append("threshold_not_in_quote")
     if field.name == "Trial name" and _NCT.search(value):

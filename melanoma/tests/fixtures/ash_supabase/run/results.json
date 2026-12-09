@@ -46,7 +46,8 @@
          "value": "90",
          "context": "del17p",
          "n": "10",
-         "quote": "CR 90% in del17p"
+         "events": "9",
+         "quote": "CR 90% (9/10) in del17p"
         }
        ]
       },

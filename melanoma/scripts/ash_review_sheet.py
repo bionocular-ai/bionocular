@@ -24,7 +24,7 @@ _root = Path(__file__).parent.parent
 sys.path.insert(0, str(_root))
 sys.path.insert(0, str(Path(__file__).parent))
 
-from ash_checks import quote_found  # noqa: E402
+from ash_checks import quote_found, written_events  # noqa: E402
 from ash_fields import Arm, Family, applies, load_families  # noqa: E402
 from ash_test_run import META, parse_md  # noqa: E402
 
@@ -39,6 +39,7 @@ COLUMNS = [
     "context",
     "value",
     "n",
+    "events",
     "detail",
     "derived",
     "quote",
@@ -82,7 +83,8 @@ def _row(
     family: str, arm: str, field: str, kind: str, cols: dict[str, Any]
 ) -> dict[str, Any]:
     blank = dict.fromkeys(
-        ("context", "value", "n", "detail", "derived", "quote", "flags"), ""
+        ("context", "value", "n", "events", "detail", "derived", "quote", "flags"),
+        "",
     )
     return {
         "arm": arm,
@@ -153,6 +155,7 @@ def build_rows(
                     value=p["value"],
                     context=p["context"],
                     n=p.get("n", ""),
+                    events=written_events(p),
                     detail=p["detail"],
                     derived="yes" if p["derived"] else "",
                     quote=p["quote"],
@@ -173,6 +176,7 @@ def build_rows(
                         "field",
                         value=cell["value"],
                         n=cell.get("n", ""),
+                        events=written_events(cell),
                         detail=cell["detail"],
                         derived="yes" if cell["derived"] else "",
                         quote=cell["quote"],
@@ -188,6 +192,7 @@ def build_rows(
                         value=ex["value"],
                         context=ex["context"],
                         n=ex.get("n", ""),
+                        events=written_events(ex),
                         quote=ex["quote"],
                         flags=", ".join(got["flags"].get(f"{arm_id}.extra.{i}", [])),
                         **judged.get(("extra", arm_id, ex["field"], ex["context"]), {}),

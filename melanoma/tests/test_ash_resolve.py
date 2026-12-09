@@ -17,7 +17,7 @@ from ash_resolve import resolve_run  # noqa: E402
 RUN = Path(__file__).parent / "fixtures" / "ash_supabase" / "run"
 KEYS = {
     "abstract", "doi", "indication", "nct_ids", "arm_id", "arm_name", "arm_role",
-    "field_key", "context", "value_text", "n", "detail", "derived", "origin", "caveat",
+    "field_key", "context", "value_text", "n", "events", "detail", "derived", "origin", "caveat",
 }  # fmt: skip
 
 
@@ -80,6 +80,8 @@ def test_pooled_and_extra(records):
     }
     [extra] = [r for r in records if r["context"] == "del17p"]
     assert (extra["arm_id"], extra["value_text"], extra["n"]) == ("arm_1", "90", 10)
+    assert extra["events"] == 9
+    assert {r["events"] for r in records if r is not extra} == {None}
 
 
 def test_dose_levels_named_apart(records):
@@ -248,3 +250,12 @@ def test_name_match_ignores_case_and_punctuation():
     studies = {"NCT1": _named("NCT1", "ACCEPT"), "NCT2": _named("NCT2", "REMoDL A")}
     out = ash_resolve.primary_first(_abstract(["NCT1", "NCT2"], "REMoDL-A"), studies)
     assert out[0]["nct_ids"][0] == "NCT2"
+
+
+def test_a_patched_value_drops_its_event_count():
+    text = "ORR was 62% (31 of 50)."
+    row = {"abstract": "1", "arm": "arm_1", "field": "ORR", "kind": "field",
+           "context": "", "value": "80", "n": "50", "events": "40",
+           "value_ok": "no", "right_value": "62", "right_quote": "ORR was 62%"}  # fmt: skip
+    ash_resolve._resolve([row], {}, {}, {"1": text}, Counter())
+    assert row["value"] == "62" and row["events"] == ""

@@ -176,6 +176,8 @@ def _resolve(
                     else "adjudicated unclear"
                 )
         tally[("expert" if x else "no expert", state)] += 1
+        if nv(new) != nv(old):
+            r["events"] = ""  # the count was the old value's
         r["value"], r["caveat"] = new, note or None
 
 
@@ -244,6 +246,7 @@ def resolve_run(run_dir: Path, tally: Counter | None = None) -> list[dict]:
             assert scope in arms or scope in ("trial", "pooled (all arms)"), scope
             arm = arms.get(scope)  # None for trial-scope and pooled values
             n = str(c.get("n") or "")
+            events = str(c.get("events") or "")
             out.append(
                 {
                     **base,
@@ -253,7 +256,8 @@ def resolve_run(run_dir: Path, tally: Counter | None = None) -> list[dict]:
                     "field_key": keys[c["field"]],
                     "context": c.get("context") or "",
                     "value_text": c["value"],
-                    "n": int(n) if n.isdigit() else None,
+                    "n": int(n) if n.isdecimal() else None,
+                    "events": int(events) if events.isdecimal() else None,
                     "detail": c.get("detail") or "",
                     "derived": c.get("derived") == "yes",
                     "origin": origin,
@@ -288,7 +292,12 @@ def _match(entry: str, rec: dict, label: str) -> bool:
 
 
 def _cell(rec: dict) -> dict:
-    return {"value": rec["value_text"], "n": rec["n"] or "", "detail": rec["detail"]}
+    return {
+        "value": rec["value_text"],
+        "n": rec["n"] or "",
+        "events": rec.get("events") or "",
+        "detail": rec["detail"],
+    }
 
 
 def _compare_list(
