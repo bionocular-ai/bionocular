@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-// Runs supabase/migrations/20261127000000_outcome_values.sql in an in-process
+// Runs supabase/migrations/20261127000000_outcome_values.sql and the migrations
+// that change it (20261209000000_outcome_values_events.sql) in an in-process
 // Postgres (pglite). The migration itself is never edited for pglite; what
 // Supabase provides and pglite lacks is stubbed here instead:
 // - the API roles anon, authenticated and service_role (service_role bypasses
@@ -13,11 +14,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 //   roles hold on them live;
 // - the live default privileges, which hand every API role all rights on each
 //   new table and function, so the migration's own revokes are what is tested.
-const MIGRATION = readFileSync(
-  fileURLToPath(
-    new URL('../../../../supabase/migrations/20261127000000_outcome_values.sql', import.meta.url),
-  ),
-  'utf8',
+const MIGRATIONS = ['20261127000000_outcome_values.sql', '20261209000000_outcome_values_events.sql'].map((file) =>
+  readFileSync(fileURLToPath(new URL(`../../../../supabase/migrations/${file}`, import.meta.url)), 'utf8'),
 );
 
 const SUPABASE_STUBS = `
@@ -75,6 +73,7 @@ function val(abstract: number, armId: string | null, field: string, value: strin
     value_num: Number(value),
     qualifier: null,
     n: null,
+    events: null,
     detail: '',
     derived: false,
     origin: 'abstract',
@@ -92,7 +91,7 @@ const ABSTRACTS: Record<number, { arms: Row[]; vals: Row[] }> = {
   1: {
     arms: [arm(1, 'a', 'Venetoclax'), arm(1, 'b', 'Azacitidine')],
     vals: [
-      val(1, 'a', 'orr_rate', '73', { n: 41 }),
+      val(1, 'a', 'orr_rate', '73', { n: 41, events: 30 }),
       val(1, 'b', 'orr_rate', '50'),
       val(1, 'b', 'orr_rate', '52'),
       val(1, null, 'orr_rate', '61', { derived: true }),
@@ -157,7 +156,7 @@ async function view(where = 'true'): Promise<Row[]> {
 beforeEach(async () => {
   db = await PGlite.create();
   await db.exec(SUPABASE_STUBS);
-  await db.exec(MIGRATION);
+  for (const migration of MIGRATIONS) await db.exec(migration);
   await db.exec(`
     insert into clinical_trials values ('NCT00000001');
     insert into outcome_fields (key, label, family, scope, value_type, definition, sort_order) values
@@ -332,7 +331,13 @@ describe('outcome_values migration', () => {
         `select values->'response_rates' as rr from arm_outcomes where id = 'abstract_ASH_2025_1_a'`,
       ),
     );
-    expect(rows).toEqual([{ rr: [{ field: 'ORR', value: '73', n: 41 }] }]);
+    expect(rows).toEqual([{ rr: [{ field: 'ORR', value: '73', n: 41, events: 30 }] }]);
+  });
+
+  it('refuses a negative event count', async () => {
+    await expect(
+      replace(3, [arm(3, 'a', 'Ivosidenib')], [val(3, 'a', 'orr_rate', '30', { n: 10, events: -1 })]),
+    ).rejects.toThrow(/events/);
   });
 
   it('anon cannot execute the RPCs', async () => {
