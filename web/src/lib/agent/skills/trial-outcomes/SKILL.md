@@ -98,6 +98,9 @@ but you read every row: cite the readout each number comes from.
 
 ## Comparing and connecting results
 
+An answer that connects efficacy, safety or survival also loads
+`efficacy-safety-survival`, which says what such a connection may claim.
+
 - Results from different trials sit side by side without a warning only when
   they match on subtype, setting, line and prior therapy, biomarker
   population, endpoint definition and response criteria, and review type
@@ -154,7 +157,7 @@ Shape, compact:
 
 1. Headline, 1-2 sentences: the strongest connection the rows show.
 2. Per treatment, one block: efficacy (ORR, CR, median PFS and OS, HR with
-   CI); safety (grade 3+ TRAE, discontinuation); survival curve (published
+   CI); safety (discontinuation, then grade 3+ by class); survival curve (published
    median, figure). A part with no data is one line
    saying so.
 3. One connection line per treatment, only what the rows show.
