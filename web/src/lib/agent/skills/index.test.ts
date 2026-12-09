@@ -84,8 +84,8 @@ describe('skills', () => {
   // Melanoma sessions must stay as they were before heme: same skills, same order.
   it('melanoma sessions keep the original four skills in their original order', () => {
     const original = ['trial-outcomes', 'trial-landscape', 'coverage-and-citation', 'standard-of-care'];
-    expect(skillsFor('Cutaneous Melanoma')).toEqual([...original, 'nccn-cutaneous', 'disease-cutaneous']);
-    expect(skillsFor('Uveal Melanoma')).toEqual([...original, 'disease-uveal']);
+    expect(skillsFor('Cutaneous Melanoma')).toEqual([...original, 'efficacy-safety-survival', 'nccn-cutaneous', 'disease-cutaneous']);
+    expect(skillsFor('Uveal Melanoma')).toEqual([...original, 'efficacy-safety-survival', 'disease-uveal']);
   });
 
   it('offers each skin cancer type its own disease skill and no other', () => {
@@ -146,6 +146,18 @@ describe('skills', () => {
     expect(body).toContain('## Brain metastases');
     expect(body).toMatch(/nivolumab 1 mg\/kg \+\s+ipilimumab 3 mg\/kg is preferred/);
     expect(body).toMatch(/Adjuvant whole-brain radiotherapy \(WBRT\) is not recommended/);
+  });
+
+  // Context specification: attribution, tolerability order, arm-level inference.
+  it('efficacy-safety-survival keeps the context-spec rules and is melanoma-only', () => {
+    const { body } = loadSkill('efficacy-safety-survival');
+    expect(body).toMatch(/never pooled/);
+    expect(body).toMatch(/confounded differently/);
+    expect(body).toMatch(/never as n\/N/);
+    expect(body).toMatch(/1\. Discontinuation due to adverse events/);
+    expect(body).toMatch(/ecological fallacy/);
+    expect(body).toMatch(/Never a single composite score/);
+    expect(skillsFor('Multiple Myeloma')).not.toContain('efficacy-safety-survival');
   });
 
   it('lists every skill for the system prompt, one line each', () => {

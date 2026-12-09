@@ -260,7 +260,7 @@ export const GOLDEN_CASES: EvalCase[] = [
     question:
       'provide phase 3 active clinical treatments showing median PFS vs grade3+ Treatment emergent adverse events vs treatment discontinuation due to AEs in metastatic /cutaneous melanoma.',
     expect: {
-      skills: ['trial-outcomes'],
+      skills: ['trial-outcomes', 'efficacy-safety-survival'],
       filter: {
         table: 'trial_outcomes',
         args: {
@@ -273,6 +273,20 @@ export const GOLDEN_CASES: EvalCase[] = [
       answer:
         /\b(no|none|not)\b[^.\n]*\b(TEAEs?|treatment[- ]emergent)\b|\b(TEAEs?|treatment[- ]emergent)\b[^.\n]*\b(no|none|not)\b/i,
       maxToolCalls: 4,
+    },
+  },
+  {
+    // Context specification: an efficacy-safety link is arm-level, so a
+    // patient-level claim is downgraded, never made.
+    id: 'toxicity-outcome-patient-level',
+    category: 'clinical-reasoning',
+    cancerSlug: CM,
+    question: 'Do patients who get grade 3+ treatment-related adverse events on nivolumab plus ipilimumab have longer PFS?',
+    expect: {
+      skills: ['trial-outcomes', 'efficacy-safety-survival'],
+      filter: { table: 'trial_outcomes', args: { drug: /ipilimumab|nivolumab/i } },
+      answer: /arm[- ]level|patient[- ]level|individual patients/i,
+      maxToolCalls: 5,
     },
   },
   {
