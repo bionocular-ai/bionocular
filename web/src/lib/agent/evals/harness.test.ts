@@ -44,7 +44,9 @@ describe('heme-fl-active-phase3-scope answer checks', () => {
 });
 
 function observed(over: Partial<Observed> = {}): Observed {
-  return { calls: [], outputs: [], skillsLoaded: [], answer: 'An answer.', ungrounded: [], fastPath: null, ...over };
+  // Every answer ends with the follow-up block the chips are drawn from.
+  const answer = `${over.answer ?? 'An answer.'}\n<<<follow-ups\nWhat next?\n>>>`;
+  return { calls: [], outputs: [], skillsLoaded: [], ungrounded: [], fastPath: null, ...over, answer };
 }
 
 const okQuery = (input: Record<string, unknown>, matched = 3, complete = true) => ({
@@ -62,6 +64,20 @@ describe('classify', () => {
     const failures = classify(
       c,
       observed({ calls: [okQuery({ table: 'clinical_trials', phase: 'PHASE3', limit: 500 }, 184)], answer: '184 Phase 3 trials ...' }),
+    );
+    expect(failures).toEqual([]);
+  });
+
+  it('names a missing follow-up block as presentation', () => {
+    const failures = classify(byId('nct-lookup'), { ...observed(), answer: 'An answer.' });
+    expect(failures).toContainEqual({ kind: 'presentation', detail: 'answer has no follow-up questions' });
+  });
+
+  it('leaves the follow-up block out of the word count', () => {
+    const answer = `184 Phase 3 trials. ${'word '.repeat(240)}\n<<<follow-ups\n${'Which are recruiting now? '.repeat(4)}\n>>>`;
+    const failures = classify(
+      byId('phase-filter'),
+      { ...observed({ calls: [okQuery({ table: 'clinical_trials', phase: 'PHASE3', limit: 500 }, 184)] }), answer },
     );
     expect(failures).toEqual([]);
   });

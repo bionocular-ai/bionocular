@@ -162,16 +162,21 @@ export function ChatPanel({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = input.trim();
-    if (!trimmed || isBusy) return;
-    pinnedToBottom.current = true;
-    const prefix = contextPrefix && contextPrefix !== lastPrefix.current ? contextPrefix : null;
-    lastPrefix.current = contextPrefix;
-    sendMessage({ text: prefix ? `${prefix}\n\n${trimmed}` : trimmed });
+    if (!send(input)) return;
     setInput('');
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
     }
+  };
+
+  const send = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed || isBusy) return false;
+    pinnedToBottom.current = true;
+    const prefix = contextPrefix && contextPrefix !== lastPrefix.current ? contextPrefix : null;
+    lastPrefix.current = contextPrefix;
+    sendMessage({ text: prefix ? `${prefix}\n\n${trimmed}` : trimmed });
+    return true;
   };
 
   // Before the first question the thread and the composer sit together in the
@@ -222,6 +227,7 @@ export function ChatPanel({
                   isStreaming={isBusy && index === messages.length - 1}
                   rating={ratings[message.id]}
                   onRate={(rating) => rate(message.id, rating)}
+                  onAsk={!isBusy && index === messages.length - 1 ? send : undefined}
                 />
               );
             })
