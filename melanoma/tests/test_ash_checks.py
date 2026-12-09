@@ -173,3 +173,11 @@ def test_an_nct_number_is_not_a_trial_name():
     q = "CARTITUDE-4 (NCT04181827) randomized patients"
     assert cell_flags(f, _cell("CARTITUDE-4", q), q) == []
     assert cell_flags(f, _cell("NCT04181827", q), q) == ["nct_as_trial_name"]
+
+
+def test_rmst_needs_rmst_in_quote():
+    f = _f("RMST PFS", "months")
+    median = "median PFS was 14.2 months"
+    rmst = "24-month RMST for PFS was 18.0 months"
+    assert "measure_not_in_quote" in cell_flags(f, _cell("14.2", median), median)
+    assert "measure_not_in_quote" not in cell_flags(f, _cell("18.0", rmst), rmst)

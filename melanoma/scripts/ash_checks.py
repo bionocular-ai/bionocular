@@ -41,6 +41,8 @@ _STRAY = " \t\n,;:\u060c\u061b\u3001\uff0c"
 DROP_EXTRA = {"timepoint_not_in_quote", "not_overall_ae", "mean_not_median"}
 # The words a quote must contain for a field about that measure.
 _MEASURES = (
+    # first: an RMST field name also names its endpoint
+    (r"\bRMST\b", r"RMST|restricted mean"),
     (r"\bPFS\b", r"PFS|progression[- ]free"),
     (r"\bOS\b", r"\bOS\b|overall survival|death"),
     (r"\bEFS\b", r"EFS|event[- ]free"),

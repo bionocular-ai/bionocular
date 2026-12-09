@@ -57,10 +57,10 @@ def _cell(value: str = "", quote: str = "", **kw: object) -> dict[str, object]:
 def test_only_abstract_rows_are_asked():
     with CSV_PATH.open(newline="", encoding="utf-8") as f:
         rows = list(csv.DictReader(f))
-    assert len(rows) == 151
+    assert len(rows) == 159
     asked = [r["field"] for r in rows if r["source"] in ("abstract", "both")]
     got = [f.name for f in ALL_FIELDS]
-    assert len(got) == len(set(got)) == 138
+    assert len(got) == len(set(got)) == 146
     assert sorted(got) == sorted(asked)
     for moved in ("Route", "Modality", "Target", "Arm label"):
         assert moved not in BY_NAME
@@ -70,7 +70,7 @@ def test_every_asked_row_has_family_scope_and_type():
     for f in ALL_FIELDS:
         assert f.scope in ("arm", "comparison", "trial"), f.name
         assert f.value_type, f.name
-        assert f.key.isidentifier() and len({x.key for x in ALL_FIELDS}) == 138
+        assert f.key.isidentifier() and len({x.key for x in ALL_FIELDS}) == 146
     assert BY_NAME["HR PFS"].scope == "comparison"
     assert BY_NAME["Biomarker"].scope == "trial"
     assert BY_NAME["Non-relapse mortality"].family == "duration_transplant"
@@ -283,3 +283,30 @@ def test_applies():
     assert applies(BY_NAME["CRS any grade"], "CML")  # design scope, not a disease
     assert applies(BY_NAME["Median RFS"], "ALL")
     assert not applies(BY_NAME["Median RFS"], "Follicular lymphoma")  # prose "all"
+
+
+CONTEXT_SPEC_FIELDS = {
+    "data_cutoff_date": ("population", "trial"),
+    "efficacy_analysis_population": ("population", "trial"),
+    "patients_in_safety_population": ("population", "arm"),
+    "ctcae_version": ("safety_overall", "trial"),
+    "median_treatment_duration": ("safety_overall", "arm"),
+    "exposure_adjusted_ae_rate": ("safety_overall", "arm"),
+    "rmst_pfs": ("survival_pfs_os", "arm"),
+    "rmst_os": ("survival_pfs_os", "arm"),
+}
+
+
+def test_context_spec_fields_load():
+    by_key = {f.key: f for f in ALL_FIELDS}
+    for key, (family, scope) in CONTEXT_SPEC_FIELDS.items():
+        assert (by_key[key].family, by_key[key].scope) == (family, scope), key
+        assert by_key[key].applies_to == "All", key
+    assert by_key["efficacy_analysis_population"].allowed == (
+        "ITT",
+        "modified ITT",
+        "per protocol",
+        "efficacy-evaluable",
+        "as treated",
+    )
+    assert "AE class" in by_key["exposure_adjusted_ae_rate"].detail
