@@ -66,6 +66,15 @@ describe('classify', () => {
     expect(failures).toEqual([]);
   });
 
+  it('leaves the follow-up block out of the word count', () => {
+    const answer = `184 Phase 3 trials. ${'word '.repeat(240)}\n<<<follow-ups\n${'Which are recruiting now? '.repeat(4)}\n>>>`;
+    const failures = classify(
+      byId('phase-filter'),
+      observed({ calls: [okQuery({ table: 'clinical_trials', phase: 'PHASE3', limit: 500 }, 184)], answer }),
+    );
+    expect(failures).toEqual([]);
+  });
+
   it('names a tool failure as retrieval, not reasoning', () => {
     const failures = classify(
       byId('phase-filter'),

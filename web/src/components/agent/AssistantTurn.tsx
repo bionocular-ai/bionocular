@@ -9,6 +9,7 @@ import type { FeedbackRating } from '@/lib/api';
 import { remarkNctLinks } from '@/lib/agent/remark-nct-links';
 import { toTurnTable, withoutAskedPhase } from '@/lib/agent/turn-table';
 import { efficacyLinkFor } from '@/lib/agent/efficacy-link';
+import { splitFollowUps } from '@/lib/agent/follow-ups';
 import { createMarkdownComponents } from './markdown-components';
 import { ToolStep, type ToolState } from './ToolStep';
 import { TurnTable } from './TurnTable';
@@ -58,6 +59,8 @@ export interface AssistantTurnProps {
   rating?: FeedbackRating;
   /** Passing the rating already showing withdraws it. */
   onRate?: (rating: FeedbackRating) => void;
+  /** Given only to the latest finished turn: asks one of its follow-up questions. */
+  onAsk?: (question: string) => void;
 }
 
 function isToolPart(part: TurnPart): part is TurnToolPart {
@@ -68,7 +71,7 @@ function isGroundingPart(part: TurnPart): part is TurnGroundingPart {
   return part.type === 'data-grounding';
 }
 
-export function AssistantTurn({ parts, cancerType, isStreaming, rating, onRate }: AssistantTurnProps) {
+export function AssistantTurn({ parts, cancerType, isStreaming, rating, onRate, onAsk }: AssistantTurnProps) {
   const [copied, setCopied] = useState(false);
 
   const remarkPlugins = useMemo(() => [remarkGfm, remarkNctLinks(cancerType)], [cancerType]);
@@ -80,11 +83,15 @@ export function AssistantTurn({ parts, cancerType, isStreaming, rating, onRate }
     return () => clearTimeout(id);
   }, [copied]);
 
-  const answer = parts
-    .filter((part): part is TurnTextPart => part.type === 'text')
-    .map((part) => part.text)
-    .join('\n\n')
-    .trim();
+  // The model ends its answer with a follow-up block: it is offered as chips,
+  // never shown or copied as prose.
+  const { body: answer, followUps } = splitFollowUps(
+    parts
+      .filter((part): part is TurnTextPart => part.type === 'text')
+      .map((part) => part.text)
+      .join('\n\n')
+      .trim()
+  );
 
   const toolParts = useMemo(() => parts.filter(isToolPart), [parts]);
   const ungrounded = parts.filter(isGroundingPart).flatMap((part) => part.data.ungrounded);
@@ -128,7 +135,9 @@ export function AssistantTurn({ parts, cancerType, isStreaming, rating, onRate }
           );
         }
         if (isGroundingPart(part)) return null;
-        if (part.type !== 'text' || !part.text) return null;
+        if (part.type !== 'text') return null;
+        const text = splitFollowUps(part.text).body;
+        if (!text) return null;
         return (
           <div key={`text-${i}`} className="relative mb-1.5">
             <span
@@ -143,7 +152,7 @@ export function AssistantTurn({ parts, cancerType, isStreaming, rating, onRate }
                 the paragraph's, not the page's. */}
             <div className="max-w-[780px] text-[14.5px] leading-[1.66] text-(--brand-text)">
               <ReactMarkdown remarkPlugins={remarkPlugins} components={components}>
-                {part.text}
+                {text}
               </ReactMarkdown>
             </div>
           </div>
@@ -180,6 +189,25 @@ export function AssistantTurn({ parts, cancerType, isStreaming, rating, onRate }
           <p className="py-0.5 font-mono text-[11px] tracking-[0.06em] text-(--brand-text-muted)">
             Thinking…
           </p>
+        </div>
+      ) : null}
+
+      {onAsk && !isStreaming && followUps.length > 0 ? (
+        <div className="flex max-w-[780px] flex-wrap gap-2 pt-2">
+          {followUps.map((question) => (
+            <button
+              key={question}
+              type="button"
+              onClick={() => onAsk(question)}
+              className={cn(
+                'rounded-full border border-(--brand-border) px-3 py-1.5 text-left text-[13px] text-(--brand-text-muted) transition',
+                'hover:border-(--brand-primary) hover:bg-(--brand-text)/5 hover:text-(--brand-primary)',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--brand-primary)'
+              )}
+            >
+              {question}
+            </button>
+          ))}
         </div>
       ) : null}
 

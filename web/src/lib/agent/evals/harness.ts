@@ -11,6 +11,7 @@
 
 import { createAgent, mentionsNct } from '../agent';
 import { checkGroundedness, NCT_ID_SOURCE } from '../groundedness';
+import { splitFollowUps } from '../follow-ups';
 import { estimateCostUsd, type AgentModelSpec } from '../model';
 import {
   isRateLimited,
@@ -174,7 +175,9 @@ function lookupLacksOutcomes(output: unknown): boolean {
 
 export function classify(c: EvalCase, observed: Observed): Failure[] {
   const failures: Failure[] = [];
-  const { calls, answer } = observed;
+  const { calls } = observed;
+  // Scored as the user reads it: the follow-up block is drawn as chips, not prose.
+  const answer = splitFollowUps(observed.answer).body;
   const e = c.expect;
   const dataCalls = calls.filter((x) => x.tool === 'query_proprietary_data' || x.tool === 'lookup_trial');
 

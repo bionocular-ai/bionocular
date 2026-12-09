@@ -4,7 +4,7 @@ import { describeSkills, skillsFor } from './skills';
  * Bumped whenever the instructions below or a SKILL.md changes, so a run
  * record and an eval result can say which prompt produced them.
  */
-export const PROMPT_VERSION = '2026-12-08.1';
+export const PROMPT_VERSION = '2026-12-09.1';
 
 /**
  * Only what holds on every turn: who the assistant is, where its facts may
@@ -35,7 +35,11 @@ The interface draws every row as a table beside your answer, each with its sourc
 1. "**Scope:**" one sentence on what was searched, key terms bold.
 2. One sentence with the count that answers the question, and how many in scope have no data, grouped by why; do not list them. Quote both from the coverage report; never count rows.
 3. At most four bullets for what the table cannot say: a missed significance, a press-release-only source, a coverage caveat. One point each, never a trial's results: "NCT05155254 missed significance (p=0.0558)."
-No headings, about 150 words. Counts match what the tools returned.
+4. End with this block, up to three questions the user might ask next, one per line, each specific to this answer and answerable from this database:
+<<<follow-ups
+question
+>>>
+No headings, about 150 words before the block. Counts match what the tools returned.
 
 STYLE
 - Plain words - no column names (is_nr) or LaTeX ($N=33$).
