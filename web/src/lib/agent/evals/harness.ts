@@ -177,7 +177,7 @@ export function classify(c: EvalCase, observed: Observed): Failure[] {
   const failures: Failure[] = [];
   const { calls } = observed;
   // Scored as the user reads it: the follow-up block is drawn as chips, not prose.
-  const answer = splitFollowUps(observed.answer).body;
+  const { body: answer, followUps } = splitFollowUps(observed.answer);
   const e = c.expect;
   const dataCalls = calls.filter((x) => x.tool === 'query_proprietary_data' || x.tool === 'lookup_trial');
 
@@ -285,7 +285,7 @@ export function classify(c: EvalCase, observed: Observed): Failure[] {
     failures.push({ kind: 'grounding', detail: `ungrounded identifiers: ${observed.ungrounded.join(', ')}` });
   }
 
-  // 7. Presentation: rows reproduced as a table, or as prose.
+  // 7. Presentation: rows reproduced as a table, or as prose, and the follow-up block.
   const rows = tableRowCount(answer);
   if (rows > MAX_TABLE_ROWS) {
     failures.push({ kind: 'presentation', detail: `answer reproduces ${rows} table rows; the app draws the rows` });
@@ -293,6 +293,10 @@ export function classify(c: EvalCase, observed: Observed): Failure[] {
   const words = answer.split(/\s+/).filter(Boolean).length;
   if (words > MAX_ANSWER_WORDS) {
     failures.push({ kind: 'presentation', detail: `answer runs ${words} words, max ${MAX_ANSWER_WORDS}` });
+  }
+  // Without the block the follow-up chips silently disappear.
+  if (followUps.length === 0) {
+    failures.push({ kind: 'presentation', detail: 'answer has no follow-up questions' });
   }
 
   return failures;
