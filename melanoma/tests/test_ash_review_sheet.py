@@ -167,7 +167,8 @@ def test_rows_fields_extras_and_missed() -> None:
     assert _one(rows, kind="missed")["value"] == "40"
     pooled = _one(rows, kind="pooled")
     assert pooled["arm"] == "pooled (all arms)" and pooled["context"] == "evaluable"
-    assert (pooled["n"], pooled["events"]) == ("20", "14")
+    # the quote "q" does not write 14: a count not in its quote is blanked
+    assert (pooled["n"], pooled["events"]) == ("20", "")
     assert orr["events"] == ""  # a cell from before events existed
 
 

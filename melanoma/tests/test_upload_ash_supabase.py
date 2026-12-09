@@ -383,3 +383,11 @@ def test_event_counts_and_mismatch_caveat():
     cr.update(value_text="45")
     [v] = [v for v in abstract_payload(recs)[1] if v["field_key"] == "cr_rate"]
     assert v["caveat"] == "possible source error; reported rate and counts disagree"
+
+
+def test_no_count_caveat_on_a_field_that_is_not_a_rate():
+    recs = copy.deepcopy(_abstract("3"))
+    [os_] = [r for r in recs if r["field_key"] == "median_os"]
+    os_.update(n=21, events=3, caveat=None)
+    [v] = [v for v in abstract_payload(recs)[1] if v["field_key"] == "median_os"]
+    assert v["caveat"] is None

@@ -176,6 +176,8 @@ def _resolve(
                     else "adjudicated unclear"
                 )
         tally[("expert" if x else "no expert", state)] += 1
+        if nv(new) != nv(old):
+            r["events"] = ""  # the count was the old value's
         r["value"], r["caveat"] = new, note or None
 
 
@@ -254,8 +256,8 @@ def resolve_run(run_dir: Path, tally: Counter | None = None) -> list[dict]:
                     "field_key": keys[c["field"]],
                     "context": c.get("context") or "",
                     "value_text": c["value"],
-                    "n": int(n) if n.isdigit() else None,
-                    "events": int(events) if events.isdigit() else None,
+                    "n": int(n) if n.isdecimal() else None,
+                    "events": int(events) if events.isdecimal() else None,
                     "detail": c.get("detail") or "",
                     "derived": c.get("derived") == "yes",
                     "origin": origin,

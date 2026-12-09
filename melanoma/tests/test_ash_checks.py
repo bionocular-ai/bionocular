@@ -11,6 +11,7 @@ from ash_checks import (  # noqa: E402
     quote_found,
     same_on_arms,
     timepoint_in_quote,
+    written_events,
 )
 from ash_fields import Family, SheetField  # noqa: E402
 
@@ -201,6 +202,33 @@ def test_event_count_flags():
     wrong_rate = _cell("45", quote, derived=True, n="21", events="8")
     assert "count_mismatch" in cell_flags(crs, wrong_rate, TEXT)
     unwritten = _cell("38.1", quote, derived=True, n="21", events="9")
-    assert "events_not_in_abstract" in cell_flags(crs, unwritten, TEXT)
+    assert "events_not_in_quote" in cell_flags(crs, unwritten, TEXT)
     right = _cell("38.1", quote, derived=True, n="21", events="8")
     assert cell_flags(crs, right, TEXT) == []
+
+
+def test_event_count_must_be_in_its_quote():
+    text = "Of 21 patients, CRS occurred in 38.1%. Median follow-up 8 months."
+    crs = _f("CRS any grade", "percent")
+    cell = _cell("38.1", "CRS occurred in 38.1%", n="21", events="8")
+    assert "events_not_in_quote" in cell_flags(crs, cell, text)  # 8 is elsewhere
+    assert written_events(cell) == ""
+    assert written_events(_cell("38.1", "CRS in 8 of 21", events="8")) == "8"
+    assert written_events(_cell("38.1", "CRS in 8 of 21", events="²")) == ""
+
+
+def test_count_above_n_flags_whatever_the_value():
+    assert count_mismatch("<1", 30, 21)
+    assert count_mismatch("NR", 30, 21)
+
+
+def test_counts_checked_on_rates_only():
+    count = _f("Patients treated", "count")
+    cell = _cell("3", "3 of 21 patients were treated", n="21", events="3")
+    assert "count_mismatch" not in cell_flags(count, cell, cell["quote"])
+
+
+def test_superscript_count_does_not_crash():
+    crs = _f("CRS any grade", "percent")
+    cell = _cell("38.1", "CRS in 8 of 21²", n="21", events="²")
+    assert "events_not_in_quote" in cell_flags(crs, cell, cell["quote"])

@@ -222,7 +222,9 @@ def abstract_payload(records: list[dict]) -> tuple[list[dict], list[dict]]:
     for r in records:
         num, q = parse_value(r["value_text"], _field(r["field_key"])["value_type"])
         events = r.get("events")  # absent in records resolved before events existed
-        mismatch = count_mismatch(r["value_text"], events, r["n"])
+        mismatch = _field(r["field_key"])["value_type"] == "percent" and count_mismatch(
+            r["value_text"], events, r["n"]
+        )
         val = {
             "trial_outcome_id": arms[r["arm_id"]]["id"] if r["arm_id"] else None,
             "source_type": "abstract",
