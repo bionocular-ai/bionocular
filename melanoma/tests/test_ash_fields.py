@@ -1,6 +1,7 @@
 """Tests for the ASH workbook fields, schemas and prompts."""
 
 import csv
+import json
 import sys
 from pathlib import Path
 
@@ -122,7 +123,9 @@ def test_response_model_accepts_a_filled_reply():
     model = response_model(fam, ARMS)
     arms = {
         a.arm_id: {
-            f.key: _cell(**({"n": ""} if f.value_type == "percent" else {}))
+            f.key: _cell(
+                **({"n": "", "events": ""} if f.value_type == "percent" else {})
+            )
             for f in arm_fields(fam, a)
         }
         | {"extra": []}
@@ -134,6 +137,7 @@ def test_response_model_accepts_a_filled_reply():
             "value": "22",
             "context": "age >=75",
             "n": "",
+            "events": "",
             "quote": "q",
         }
     ]
@@ -310,3 +314,12 @@ def test_context_spec_fields_load():
         "as treated",
     )
     assert "AE class" in by_key["exposure_adjusted_ae_rate"].detail
+
+
+def test_rates_carry_an_event_count():
+    fam = _family("dose_events_special")
+    schema = json.dumps(response_model(fam, ARMS).model_json_schema())
+    # the rate cell, the pooled item and the extra item each have events
+    assert schema.count('"events"') >= 3
+    prompt = family_prompt(fam, ARMS)
+    assert "events:" in prompt and '"8 of 21" -> "8"' in prompt

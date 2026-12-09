@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 from ash_checks import (  # noqa: E402
     cell_flags,
+    count_mismatch,
     quote_found,
     same_on_arms,
     timepoint_in_quote,
@@ -181,3 +182,25 @@ def test_rmst_needs_rmst_in_quote():
     rmst = "24-month RMST for PFS was 18.0 months"
     assert "measure_not_in_quote" in cell_flags(f, _cell("14.2", median), median)
     assert "measure_not_in_quote" not in cell_flags(f, _cell("18.0", rmst), rmst)
+
+
+def test_count_mismatch():
+    assert not count_mismatch("38.1", 8, 21)
+    assert not count_mismatch("38", 8, 21)  # whole-percent rounding
+    assert count_mismatch("45", 8, 21)
+    assert count_mismatch("50", 30, 21)  # events above n
+    assert not count_mismatch("45", None, 21)  # nothing to compare
+    assert not count_mismatch("45", 8, None)
+    assert not count_mismatch("NR", 8, 21)
+    assert not count_mismatch("0", 0, 0)  # no patients, no rate to compare
+
+
+def test_event_count_flags():
+    crs = _f("CRS any grade", "percent")
+    quote = "CRS in 8 of 21 patients"
+    wrong_rate = _cell("45", quote, derived=True, n="21", events="8")
+    assert "count_mismatch" in cell_flags(crs, wrong_rate, TEXT)
+    unwritten = _cell("38.1", quote, derived=True, n="21", events="9")
+    assert "events_not_in_abstract" in cell_flags(crs, unwritten, TEXT)
+    right = _cell("38.1", quote, derived=True, n="21", events="8")
+    assert cell_flags(crs, right, TEXT) == []

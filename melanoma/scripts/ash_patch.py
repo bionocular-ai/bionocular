@@ -23,7 +23,6 @@ import asyncio
 import csv
 import json
 import os
-import re
 import sys
 from dataclasses import asdict
 from pathlib import Path
@@ -36,6 +35,7 @@ _root = Path(__file__).parent.parent
 sys.path.insert(0, str(_root))
 sys.path.insert(0, str(Path(__file__).parent))
 
+from ash_checks import writes_number  # noqa: E402
 from ash_fields import Arm, Family, load_families  # noqa: E402
 from ash_test_run import META, _flags, _truly_missed, find_arms, parse_md  # noqa: E402
 
@@ -147,8 +147,7 @@ ABSTRACT:
 def stated_n(n: str, text: str) -> str:
     """Keep n only if it is a whole number the abstract writes."""
     n = n.strip()
-    ok = n.isdigit() and re.search(rf"(?<![\d.,]){n}(?![\d]|[.,]\d)", text)
-    return n if ok else ""
+    return n if writes_number(n, text) else ""
 
 
 async def fill_n(
