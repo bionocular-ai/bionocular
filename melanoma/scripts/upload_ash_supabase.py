@@ -32,11 +32,13 @@ _MELANOMA_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_MELANOMA_ROOT))
 sys.path.insert(0, str(Path(__file__).parent))
 
+from ash_checks import count_mismatch  # noqa: E402
 from ash_fields import load_families  # noqa: E402
 from ash_registry_run import registry_family  # noqa: E402
 
 CSV = _MELANOMA_ROOT / "resources" / "ash" / "book1_sheet2.csv"
 SOURCE_NAME = "extraction_results_ASH_2025"
+COUNT_MISMATCH = "reported rate and counts disagree"
 # ids per clinical_trials query: 200 encode to ~2.8 KB, under an 8 KiB request line
 NCT_CHUNK = 200
 NUMERIC_TYPES = {"percent", "months", "months_or_nr", "count", "number", "p_value"}
@@ -219,6 +221,8 @@ def abstract_payload(records: list[dict]) -> tuple[list[dict], list[dict]]:
     vals: list[dict] = []
     for r in records:
         num, q = parse_value(r["value_text"], _field(r["field_key"])["value_type"])
+        events = r.get("events")  # absent in records resolved before events existed
+        mismatch = count_mismatch(r["value_text"], events, r["n"])
         val = {
             "trial_outcome_id": arms[r["arm_id"]]["id"] if r["arm_id"] else None,
             "source_type": "abstract",
@@ -232,10 +236,14 @@ def abstract_payload(records: list[dict]) -> tuple[list[dict], list[dict]]:
             "value_num": num,
             "qualifier": q,
             "n": r["n"],
+            "events": events,
             "detail": r["detail"],
             "derived": r["derived"],
             "origin": r["origin"],
-            "caveat": r["caveat"],
+            "caveat": "; ".join(
+                c for c in (r["caveat"], COUNT_MISMATCH if mismatch else None) if c
+            )
+            or None,
         }
         if val not in vals:  # exact duplicates only
             vals.append(val)

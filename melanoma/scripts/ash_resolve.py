@@ -244,6 +244,7 @@ def resolve_run(run_dir: Path, tally: Counter | None = None) -> list[dict]:
             assert scope in arms or scope in ("trial", "pooled (all arms)"), scope
             arm = arms.get(scope)  # None for trial-scope and pooled values
             n = str(c.get("n") or "")
+            events = str(c.get("events") or "")
             out.append(
                 {
                     **base,
@@ -254,6 +255,7 @@ def resolve_run(run_dir: Path, tally: Counter | None = None) -> list[dict]:
                     "context": c.get("context") or "",
                     "value_text": c["value"],
                     "n": int(n) if n.isdigit() else None,
+                    "events": int(events) if events.isdigit() else None,
                     "detail": c.get("detail") or "",
                     "derived": c.get("derived") == "yes",
                     "origin": origin,
@@ -288,7 +290,12 @@ def _match(entry: str, rec: dict, label: str) -> bool:
 
 
 def _cell(rec: dict) -> dict:
-    return {"value": rec["value_text"], "n": rec["n"] or "", "detail": rec["detail"]}
+    return {
+        "value": rec["value_text"],
+        "n": rec["n"] or "",
+        "events": rec.get("events") or "",
+        "detail": rec["detail"],
+    }
 
 
 def _compare_list(

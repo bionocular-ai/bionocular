@@ -66,7 +66,7 @@ def apply_judge(rows: list[dict[str, Any]], texts: dict[str, str]) -> int:
             continue
         r.update(
             patched=f"{r['value']} (judge: {r.get('error') or 'wrong'})",
-            value=right, quote=quote, n="", flags="", value_ok="",
+            value=right, quote=quote, n="", events="", flags="", value_ok="",
         )  # fmt: skip
         count += 1
     return count
@@ -108,13 +108,21 @@ def _tone(cell: dict[str, Any]) -> str:
     return "yellow" if cell.get("value_ok") == "unsure" else ""
 
 
+def _counts(cell: dict[str, Any]) -> str:
+    """' (7/9)' with both counts, ' (n=9)' with the denominator only."""
+    n, events = cell.get("n"), cell.get("events")
+    if not n:
+        return ""
+    return f" ({events}/{n})" if events else f" (n={n})"
+
+
 def _shown(cell: dict[str, Any]) -> str:
     """The value, with the patients a rate is over when the abstract states them and
     the AE class when the field carries one."""
     tag = AE_CLASS.search(str(cell.get("detail") or "").strip())
     return (
         cell["value"]
-        + (f" (n={cell['n']})" if cell.get("n") else "")
+        + _counts(cell)
         + (f" {tag.group(1)}" if tag and tag.group(1) != "not stated" else "")
     )
 

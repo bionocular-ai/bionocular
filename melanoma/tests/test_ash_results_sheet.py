@@ -44,6 +44,8 @@ def test_abstract_value_wins_and_registry_fills_gaps():
 
 def test_rates_show_their_denominator():
     assert _shown({"value": "77.8", "n": "9"}) == "77.8 (n=9)"
+    assert _shown({"value": "77.8", "n": "9", "events": "7"}) == "77.8 (7/9)"
+    assert _shown({"value": "77.8", "n": "", "events": "7"}) == "77.8"
     assert _shown({"value": "77.8", "n": ""}) == "77.8"
     assert _shown(_cell("CD38")) == "CD38"  # registry cells carry no n
     assert _shown({"value": "40", "n": "21", "detail": "lymphopenia; TEAE"}) == (
@@ -54,7 +56,8 @@ def test_rates_show_their_denominator():
 
 def test_apply_judge_takes_right_values_quoted_from_the_abstract() -> None:
     text = "ORR was 62% (31 of 50). CR rate 20%."
-    base = {"abstract": "1", "value": "80", "quote": "q", "n": "50", "flags": "x"}
+    base = {"abstract": "1", "value": "80", "quote": "q", "n": "50", "events": "40",
+            "flags": "x"}  # fmt: skip
     rows = [
         {**base, "value_ok": "no", "error": "wrong_number", "right_value": "62",
          "right_quote": "ORR was 62%"},
@@ -65,6 +68,7 @@ def test_apply_judge_takes_right_values_quoted_from_the_abstract() -> None:
     ]  # fmt: skip
     assert apply_judge(rows, {"1": text}) == 1
     assert rows[0]["value"] == "62" and rows[0]["n"] == "" and rows[0]["flags"] == ""
+    assert rows[0]["events"] == ""  # counts of the old value go with it
     assert rows[0]["patched"] == "80 (judge: wrong_number)"
     assert _tone(rows[0]) == "patched"
     assert [r["value"] for r in rows[1:]] == ["80"] * 4  # unquoted, none, ok, same

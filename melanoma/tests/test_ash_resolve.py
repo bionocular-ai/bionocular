@@ -17,7 +17,7 @@ from ash_resolve import resolve_run  # noqa: E402
 RUN = Path(__file__).parent / "fixtures" / "ash_supabase" / "run"
 KEYS = {
     "abstract", "doi", "indication", "nct_ids", "arm_id", "arm_name", "arm_role",
-    "field_key", "context", "value_text", "n", "detail", "derived", "origin", "caveat",
+    "field_key", "context", "value_text", "n", "events", "detail", "derived", "origin", "caveat",
 }  # fmt: skip
 
 
@@ -80,6 +80,8 @@ def test_pooled_and_extra(records):
     }
     [extra] = [r for r in records if r["context"] == "del17p"]
     assert (extra["arm_id"], extra["value_text"], extra["n"]) == ("arm_1", "90", 10)
+    assert extra["events"] == 9
+    assert {r["events"] for r in records if r is not extra} == {None}
 
 
 def test_dose_levels_named_apart(records):
