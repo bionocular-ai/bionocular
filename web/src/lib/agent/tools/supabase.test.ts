@@ -1475,6 +1475,21 @@ describe('heme sessions', () => {
     expect(query.projection).toBe('label, family, value_type, definition');
   });
 
+  it('narrows outcome_fields to the asked families, rows left as they are', async () => {
+    const row = { label: 'CRS grade 3+', family: 'dose_events_special', value_type: 'percent', definition: 'd' };
+    const tools = hemeTools({ outcome_fields: { rows: [row], count: 1 } });
+
+    const result = await tools.query_proprietary_data.execute!(
+      { table: 'outcome_fields', families: ['dose_events_special', 'safety_overall'], limit: MAX_ROWS },
+      RUN_OPTIONS,
+    );
+
+    expect(result).toMatchObject({ ok: true, rows: [row] });
+    expect(fake.queries[0].filters).toEqual([
+      { operator: 'in', column: 'family', value: ['dose_events_special', 'safety_overall'] },
+    ]);
+  });
+
   it('families on trial_outcomes is refused', async () => {
     const tools = toolsWith({ trial_outcomes: { rows: [{ id: 't1' }] } });
 

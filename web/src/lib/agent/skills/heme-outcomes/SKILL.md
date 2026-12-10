@@ -23,6 +23,10 @@ interpreting it; do not guess from the label.
   `response_rates`, `survival_pfs_os`, `survival_other`, `duration_transplant`,
   `safety_overall`, `dose_events_special`, `population`, `regimen_drug`,
   `ae_reporting` and `registry`. Pick only what the question needs.
+- CRS, ICANS, DLT and MTD are `dose_events_special`, not `safety_overall`.
+  When the question names an event rather than a drug ("grade 3+ CRS across
+  CAR-T therapies"), read `arm_outcomes` once with that family and no `drug`:
+  it returns every arm that reports the event.
 - There is no drug-class filter. For a class (BCMA bispecifics, menin
   inhibitors), query `arm_outcomes` once per drug you know in it, by `drug`;
   no other table maps drugs to classes.
