@@ -266,6 +266,9 @@ export function classify(c: EvalCase, observed: Observed): Failure[] {
   }
 
   // 5. Reasoning: what the answer says.
+  if (e.followUp && !followUps.some((q) => e.followUp!.test(q))) {
+    failures.push({ kind: 'presentation', detail: `no follow-up matches ${e.followUp}` });
+  }
   if (e.answer && !e.answer.test(answer)) {
     failures.push({ kind: 'reasoning', detail: `answer does not match ${e.answer}` });
   }
@@ -287,12 +290,14 @@ export function classify(c: EvalCase, observed: Observed): Failure[] {
 
   // 7. Presentation: rows reproduced as a table, or as prose, and the follow-up block.
   const rows = tableRowCount(answer);
-  if (rows > MAX_TABLE_ROWS) {
-    failures.push({ kind: 'presentation', detail: `answer reproduces ${rows} table rows; the app draws the rows` });
+  const maxRows = e.maxTableRows ?? MAX_TABLE_ROWS;
+  if (rows > maxRows) {
+    failures.push({ kind: 'presentation', detail: `answer reproduces ${rows} table rows, max ${maxRows}; the app draws the rows` });
   }
   const words = answer.split(/\s+/).filter(Boolean).length;
-  if (words > MAX_ANSWER_WORDS) {
-    failures.push({ kind: 'presentation', detail: `answer runs ${words} words, max ${MAX_ANSWER_WORDS}` });
+  const maxWords = e.maxWords ?? MAX_ANSWER_WORDS;
+  if (words > maxWords) {
+    failures.push({ kind: 'presentation', detail: `answer runs ${words} words, max ${maxWords}` });
   }
   // Without the block the follow-up chips silently disappear.
   if (followUps.length === 0) {

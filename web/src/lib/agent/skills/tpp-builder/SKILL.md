@@ -39,9 +39,10 @@ D. New combinations: "combine X with an approved PD-1 drug", "new
 Rules:
 
 1. If a trigger matches but the question is narrower ("what ORR would a new
-   drug need?"), answer it in the usual answer shape, then offer the full TPP
-   in one line. Build the full TPP only when asked for one or for everything
-   the product must show.
+   drug need?"), answer it in the usual answer shape. Make the offer the first
+   follow-up question, naming it: "Build a full target product profile for a
+   new drug in this setting?" Build the full TPP only when asked for one or
+   for everything the product must show.
 2. If the message is ambiguous ("tell me about checkpoint inhibitors"), answer
    normally and offer: "Want me to build a TPP for a new drug in this
    setting?"
@@ -76,7 +77,9 @@ Optional: the new drug's own results, as the user states them.
 
 The bars come from values the database stores as reported: ORR, CR, medians,
 hazard ratios, published landmark rates and adverse-event rates. Nothing is
-computed. Confidence intervals, pooled estimates across trials, landmark
+computed, and nothing in the answer is the result of arithmetic: no sums,
+differences or "up to" values, in the table or the prose. Confidence
+intervals, pooled estimates across trials, landmark
 rates read off a curve, and event or sample-size counts have no tool behind
 them: never work them out yourself. Where the TPP needs one, name it once
 under "not computed".
@@ -119,6 +122,10 @@ Assign each arm one role, from the rows:
 
 Failures are mandatory: a recent negative or borderline trial sets the bar the
 product must clear. If none is in the database, say so.
+
+Name a regimen only as a row names it. When a result holds one arm of a trial
+(a `drug` filter returns the arms with that drug), do not name the trial's
+other arms from memory: query them, or say they were not read.
 
 Compare arms only when these match; otherwise show the arm as not comparable
 and keep it out of the bars:
@@ -168,8 +175,10 @@ From the adverse-event rows, never from curves:
 | Treatment-related deaths | no worse than the relevant combination | no worse than the backbone alone |
 | Class-specific watch items (colitis, hepatitis, myocarditis, pneumonitis) | no worse than the relevant combination | not above the backbone |
 
-"Relevant combination" is the approved regimen of the same class or mechanism
-in the setting; "backbone" is the PD-1 agent alone. Before setting two rates
+Write a margin as the backbone value plus the points ("9.7 plus 5 points"),
+never the sum: the sum is a computed number. "Relevant combination" is the
+approved regimen of the same class or mechanism in the setting; "backbone" is
+the PD-1 agent alone. Before setting two rates
 side by side, check they are the same class (treatment-related, treatment-
 emergent or any cause) and say when they are not; follow
 `efficacy-safety-survival` where it is loaded.
@@ -202,13 +211,15 @@ answer. Every other answer, including a narrower question answered under rule
 1. One line: built as a target product profile, with the setting and any
    assumption.
 2. One table: Attribute | Minimum | Target | Stretch. Each cell is the value
-   quoted as the row reports it, then the arm and its NCT id or abstract ID. A
+   quoted as the row reports it, with its unit, then the arm and its NCT id
+   or abstract ID. A
    bar with no benchmark row says "not in the database".
-3. Benchmarks in one line each by role, failures included.
+3. Benchmarks: one line per role naming the arms and their IDs, failures
+   included. The values are in the table; do not repeat them.
 4. Not computed: one line listing what the TPP needs that no tool gives
    (confidence intervals, pooled estimates, event counts).
-5. At most three caveats: cross-trial comparison, thin evidence, differing
-   AE classes or endpoint definitions.
+5. At most three caveats, one sentence each: cross-trial comparison, thin
+   evidence, differing AE classes or endpoint definitions.
 6. The follow-ups block.
 
 Never declare a winner between arms of different trials: the bars are

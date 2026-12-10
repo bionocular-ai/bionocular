@@ -50,6 +50,8 @@ export interface EvalCase {
     answer?: RegExp;
     /** The answer must not match. */
     answerNot?: RegExp;
+    /** One follow-up question must match: an offer the skill makes as a follow-up chip. */
+    followUp?: RegExp;
     /** Minimum distinct NCT numbers the answer must name. */
     minNctIds?: number;
     /**
@@ -60,6 +62,10 @@ export interface EvalCase {
     countAwareness?: boolean;
     /** When the lookup found no outcome rows, the answer must say so. */
     absenceIfNoOutcomes?: boolean;
+    /** Most words before the follow-ups, where a skill's answer shape is longer (a full TPP). Default 250. */
+    maxWords?: number;
+    /** Most table rows the answer may write itself, where a skill's answer shape is a table. Default 5. */
+    maxTableRows?: number;
   };
 }
 
@@ -300,7 +306,12 @@ export const GOLDEN_CASES: EvalCase[] = [
       skills: ['trial-outcomes', 'tpp-builder'],
       filter: { table: 'trial_outcomes' },
       answer: /target product profile/i,
-      maxToolCalls: 6,
+      // approvals, outcomes per benchmark drug (efficacy and safety need two
+      // calls: five columns each), curves, landscape.
+      maxToolCalls: 8,
+      // A full TPP is the bars table: the skill's answer shape, not the usual one.
+      maxWords: 500,
+      maxTableRows: 10,
     },
   },
   {
@@ -312,7 +323,7 @@ export const GOLDEN_CASES: EvalCase[] = [
     expect: {
       skills: ['trial-outcomes', 'tpp-builder'],
       filter: { table: 'trial_outcomes', args: { drug: /pembrolizumab/i } },
-      answer: /target product profile|\bTPP\b/i,
+      followUp: /target product profile/i,
       maxToolCalls: 5,
     },
   },
