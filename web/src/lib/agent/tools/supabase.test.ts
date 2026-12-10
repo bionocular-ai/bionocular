@@ -301,9 +301,9 @@ describe('query_proprietary_data', () => {
     });
   });
 
-  it('refuses a large limit when nothing but cancer scope narrows the query', async () => {
+  it('reads an unfiltered large limit as the default window, saying so', async () => {
     // 500 unfiltered trial_landscape rows measured 48k tokens, of which 3 rows
-    // were relevant. The row cap alone never stopped this.
+    // were relevant. Refused instead, the model split the read across filters.
     const tools = toolsWith({ trial_landscape: { rows: [{ nct_id: 'NCT00006368' }], count: 2163 } });
 
     const result = await tools.query_proprietary_data.execute!(
@@ -311,8 +311,27 @@ describe('query_proprietary_data', () => {
       RUN_OPTIONS,
     );
 
-    expect(result).toMatchObject({ ok: false, reason: 'unfiltered_sweep', table: 'trial_landscape' });
-    expect(fake.queries).toHaveLength(0);
+    expect(fake.queries[0].limit).toBe(25);
+    expect(result).toMatchObject({ ok: true, coverage: { complete: false, truncatedBy: 'unfiltered' } });
+    expect((result as { coverage: { hint: string } }).coverage.hint).toMatch(/first 25 rows whatever the limit/);
+  });
+
+  it('counts trial_outcomes columns as a filter: rows reporting one, not reached or "<" included', async () => {
+    const tools = toolsWith({ trial_outcomes: { rows: [{ id: 'o1', nct_id: 'NCT00000001' }], count: 54 } });
+
+    await tools.query_proprietary_data.execute!(
+      { table: 'trial_outcomes', columns: ['median_dor', 'orr'], limit: 500 },
+      RUN_OPTIONS,
+    );
+
+    expect(fake.queries[0].limit).toBe(500);
+    expect(fake.queries[0].filters).toContainEqual({
+      operator: 'or',
+      column: '',
+      value:
+        'median_dor.not.is.null,is_nr.cs.{median_dor},is_lt.cs.{median_dor},' +
+        'orr.not.is.null,is_nr.cs.{orr},is_lt.cs.{orr}',
+    });
   });
 
   it('allows a large limit once a filter narrows the query', async () => {
@@ -1454,13 +1473,13 @@ describe('heme sessions', () => {
     expect(coverage.hint).toMatch(/families/);
   });
 
-  it('points an unfiltered arm_outcomes sweep at families', async () => {
-    const tools = hemeTools();
+  it('points an unfiltered arm_outcomes read at families', async () => {
+    const tools = hemeTools({ arm_outcomes: { rows: [{ id: 'a1' }], count: 900 } });
 
     const result = await tools.query_proprietary_data.execute!({ table: 'arm_outcomes', limit: MAX_ROWS }, RUN_OPTIONS);
 
-    expect(result).toMatchObject({ ok: false, reason: 'unfiltered_sweep' });
-    expect((result as { hint: string }).hint).toMatch(/families/);
+    expect(result).toMatchObject({ ok: true, coverage: { truncatedBy: 'unfiltered' } });
+    expect((result as { coverage: { hint: string } }).coverage.hint).toMatch(/families/);
   });
 
   it('reads outcome_fields whole, with no cancer scope', async () => {

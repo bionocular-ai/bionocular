@@ -298,8 +298,8 @@ export function buildSupabaseTools({ userId, cancerSlug, sessionId, traceId, tur
         '`complete` says whether you are looking at all of them. When `complete` is false, ' +
         'either re-run with a higher `limit` or narrow the filters - and never describe a ' +
         'partial result as if it were the full set. To sweep a whole filtered set in one ' +
-        `call, ask for limit ${MAX_ROWS} - a limit above ${DEFAULT_ROWS} needs at least one ` +
-        'filter, because unfiltered it reads the table end to end. The whole turn shares one ' +
+        `call, ask for limit ${MAX_ROWS} with at least one filter: unfiltered, a read returns ` +
+        `the first ${DEFAULT_ROWS} rows whatever the limit. The whole turn shares one ` +
         'result budget; once it is spent, further calls return coverage counts but no rows.',
       inputSchema: z.object({
         table: z.enum(tables),
@@ -442,43 +442,26 @@ export function buildSupabaseTools({ userId, cancerSlug, sessionId, traceId, tur
           };
         }
 
-        // A small reference table is always read whole (see `wholeRead`), so
-        // neither the row window nor the sweep guard below applies to it.
-        const rowLimit = spec.wholeRead ? MAX_ROWS : limit;
-
         // Cancer scope is applied to every query, so on its own it narrows
         // nothing the caller chose. Without a second predicate a raised limit is
         // a table read: 500 unfiltered `trial_landscape` rows measured 48k
-        // tokens and carried 3 that mattered. The default window still allows an
-        // unfiltered browse, which is how "what exists here" gets answered.
-        // `families` narrows rows too: only those reporting a selected family
-        // are read (see below), which is what fits a whole-cancer heme read.
-        const narrowed = [nctIds, sponsor, phase, status, drug, funding, biomarker, families].some(
+        // tokens and carried 3 that mattered. `families` and trial_outcomes
+        // `columns` narrow rows too: only rows reporting what was asked are read
+        // (see below), which is what fits a whole-cancer read.
+        const reportedColumns = table === 'trial_outcomes' ? columns : undefined;
+        const narrowed = [nctIds, sponsor, phase, status, drug, funding, biomarker, families, reportedColumns].some(
           (f) => f !== undefined,
         );
         const familiesHint =
           table === 'arm_outcomes'
             ? ' On arm_outcomes, pass `families` (or fewer of them) to keep only the rows and values the question needs.'
             : '';
-        if (!narrowed && limit > DEFAULT_ROWS && !spec.wholeRead) {
-          const filters = supportedFilters(table);
-          return {
-            ok: false as const,
-            reason: 'unfiltered_sweep' as const,
-            table,
-            supportedFilters: filters,
-            hint:
-              `A limit above ${DEFAULT_ROWS} needs a filter - unfiltered, \`${table}\` is read ` +
-              'end to end and most of what comes back is noise. ' +
-              (filters.length
-                ? `Narrow it with ${filters.join(', ')} - some of those may resolve through the ` +
-                  'registry join rather than a column on this table - or find the trials you ' +
-                  'want in another table first and pass their NCT numbers as `nctIds`.'
-                : 'Narrow it, or find the trials you want in another table first and pass ' +
-                  'their NCT numbers as `nctIds`.') +
-              familiesHint,
-          };
-        }
+        // An unfiltered read gets the default window whatever limit was asked:
+        // refused, the model split the same read across phases or funding and
+        // spent more calls on it.
+        const clamped = !narrowed && limit > DEFAULT_ROWS && !spec.wholeRead;
+        // A small reference table is always read whole (see `wholeRead`).
+        const rowLimit = spec.wholeRead ? MAX_ROWS : clamped ? DEFAULT_ROWS : limit;
 
         const supabase = createServiceClient();
 
@@ -519,6 +502,13 @@ export function buildSupabaseTools({ userId, cancerSlug, sessionId, traceId, tur
               : q.or(families.map((f) => `values->${f}.not.is.null`).join(','));
         // The field dictionary carries its family as a plain column.
         query = table === 'outcome_fields' && families ? query.in('family', families) : reportingFamilies(query);
+        // A not-reached or "<" value is stored as null and named in `is_nr` /
+        // `is_lt`, so those rows report the column too.
+        if (reportedColumns) {
+          query = query.or(
+            reportedColumns.flatMap((c) => [`${c}.not.is.null`, `is_nr.cs.{${c}}`, `is_lt.cs.{${c}}`]).join(','),
+          );
+        }
 
         const named: Array<[FilterName, string | readonly string[] | undefined]> = [
           ['sponsor', sponsor],
@@ -634,7 +624,9 @@ export function buildSupabaseTools({ userId, cancerSlug, sessionId, traceId, tur
         const limitChars = Math.min(MAX_RESULT_CHARS, remaining);
         const { kept: rows, droppedForSize } = fitToBudget(fetched, limitChars);
         const truncatedBy = !droppedForSize
-          ? ('limit' as const)
+          ? clamped
+            ? ('unfiltered' as const)
+            : ('limit' as const)
           : remaining < MAX_RESULT_CHARS
             ? ('turn_budget' as const)
             : ('size' as const);
@@ -654,6 +646,8 @@ export function buildSupabaseTools({ userId, cancerSlug, sessionId, traceId, tur
                     ? `Only ${rows.length} of ${matched} rows fit in what remains of this turn's result budget. Answer from what you have and say the result is partial; a narrower query may fit.`
                     : truncatedBy === 'size'
                       ? `Only ${rows.length} of ${matched} rows fit in one result. Narrow the filters - do not present this as the full set.${familiesHint}`
+                      : truncatedBy === 'unfiltered'
+                        ? `With no filter, a read returns the first ${DEFAULT_ROWS} rows whatever the limit. Answer from this sample and the matched count, saying it is a sample; for a whole set, filter by ${supportedFilters(table).join(', ') || 'nctIds'}.${familiesHint}`
                       : `You asked for ${rowLimit} of ${matched} matching rows. Re-run with a higher limit (up to ${MAX_ROWS}) if the user wants all of them, and until then say the result is a sample.`,
               }),
           ...(nctIds ? { trialKeyColumn: spec.trialKey?.column } : {}),

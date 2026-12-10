@@ -230,7 +230,7 @@ export function classify(c: EvalCase, observed: Observed): Failure[] {
     failures.push({ kind: 'filter-selection', detail: `a query matched forbidden ${describeFilter(e.forbidFilter)}` });
   }
   for (const call of dataCalls) {
-    if (call.outcome === 'unsupported_filter' || call.outcome === 'unfiltered_sweep') {
+    if (call.outcome === 'unsupported_filter') {
       failures.push({ kind: 'filter-selection', detail: `${call.tool} refused: ${call.outcome}` });
     }
   }
