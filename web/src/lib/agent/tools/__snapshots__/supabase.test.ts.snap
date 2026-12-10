@@ -14,7 +14,7 @@ This list is the answer to "what data do you have": give it without querying eac
 
 Filters are named parameters, not column expressions; one marked "via clinical_trials" above joins through the trial registry instead of reading a column on that table, so it excludes rows with no nct_id - \`coverage.viaJoin\` reports how many that excluded.
 
-Returns at most 500 rows, and every result carries a coverage report: \`matched\` is how many rows exist in total, \`returned\` is how many you got, and \`complete\` says whether you are looking at all of them. When \`complete\` is false, either re-run with a higher \`limit\` or narrow the filters - and never describe a partial result as if it were the full set. To sweep a whole filtered set in one call, ask for limit 500 - a limit above 25 needs at least one filter, because unfiltered it reads the table end to end. The whole turn shares one result budget; once it is spent, further calls return coverage counts but no rows."
+Returns at most 500 rows, and every result carries a coverage report: \`matched\` is how many rows exist in total, \`returned\` is how many you got, and \`complete\` says whether you are looking at all of them. When \`complete\` is false, either re-run with a higher \`limit\` or narrow the filters - and never describe a partial result as if it were the full set. To sweep a whole filtered set in one call, ask for limit 500 with at least one filter: unfiltered, a read returns the first 25 rows whatever the limit. The whole turn shares one result budget; once it is spent, further calls return coverage counts but no rows."
 `;
 
 exports[`tool description text > melanoma tool description is byte-identical to main 2`] = `

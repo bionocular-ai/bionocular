@@ -15,6 +15,8 @@ Every `query_proprietary_data` result carries `coverage`:
   - `limit`: you asked for fewer than matched. Re-run with a higher `limit`
     if the user wants all of them; until then call it a sample.
   - `size`: one result cannot carry them all. Narrow the filters.
+  - `unfiltered`: a read with no filter returns a sample whatever the
+    `limit`. Answer from it with the matched count, or filter for a whole set.
   - `turn_budget`: this turn has spent its result budget. Answer from what
     you have and say the result is partial. Do not retry the same query.
 - `requested` and `missing` appear when you passed `nctIds`: `missing` names
@@ -36,8 +38,6 @@ trial (`approved_therapies` is not), and `truncated` when a table's rows were cu
 
 ## Refusals and misses
 
-- `unfiltered_sweep`: add a filter from `supportedFilters`, or find the
-  trials in another table first and pass `nctIds`.
 - `unsupported_filter`: this table has no such filter; the result names the
   ones it has.
 - `no_rows`: an answer. Say what was searched and that nothing matched.
