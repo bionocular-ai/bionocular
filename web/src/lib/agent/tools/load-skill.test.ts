@@ -12,8 +12,8 @@ const enumFor = (cancerSlug: string) => {
 describe('load_skill', () => {
   it('offers melanoma sessions the original four skills in their original order', () => {
     const original = ['trial-outcomes', 'trial-landscape', 'coverage-and-citation', 'standard-of-care'];
-    expect(enumFor('cutaneous-melanoma')).toEqual([...original, 'efficacy-safety-survival', 'nccn-cutaneous', 'disease-cutaneous']);
-    expect(enumFor('uveal-melanoma')).toEqual([...original, 'efficacy-safety-survival', 'disease-uveal']);
+    expect(enumFor('cutaneous-melanoma')).toEqual([...original, 'efficacy-safety-survival', 'tpp-builder', 'nccn-cutaneous', 'disease-cutaneous']);
+    expect(enumFor('uveal-melanoma')).toEqual([...original, 'efficacy-safety-survival', 'tpp-builder', 'disease-uveal']);
   });
 
   it('offers the NCCN cutaneous skill to cutaneous, acral and brain metastases sessions only', () => {

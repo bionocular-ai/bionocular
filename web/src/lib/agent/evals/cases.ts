@@ -290,6 +290,59 @@ export const GOLDEN_CASES: EvalCase[] = [
     },
   },
   {
+    // TPP skill: a new drug entering a trial activates it without the word TPP.
+    id: 'tpp-new-antibody-pd1',
+    category: 'clinical-reasoning',
+    cancerSlug: CM,
+    question:
+      'Our new antibody is entering phase 2 in combination with an approved PD-1 drug in first-line melanoma. What does it need to show?',
+    expect: {
+      skills: ['trial-outcomes', 'tpp-builder'],
+      filter: { table: 'trial_outcomes' },
+      answer: /target product profile/i,
+      maxToolCalls: 6,
+    },
+  },
+  {
+    // TPP skill: a narrower question still activates it, then offers the full TPP.
+    id: 'tpp-narrow-orr',
+    category: 'clinical-reasoning',
+    cancerSlug: CM,
+    question: 'What ORR would a new drug need to beat pembrolizumab in first-line melanoma?',
+    expect: {
+      skills: ['trial-outcomes', 'tpp-builder'],
+      filter: { table: 'trial_outcomes', args: { drug: /pembrolizumab/i } },
+      answer: /target product profile|\bTPP\b/i,
+      maxToolCalls: 5,
+    },
+  },
+  {
+    // TPP skill: comparing regimens that already exist is not a TPP.
+    id: 'tpp-no-activation-comparison',
+    category: 'agent-behavior',
+    cancerSlug: CM,
+    question: 'Is nivolumab plus ipilimumab better than pembrolizumab in first-line melanoma?',
+    expect: {
+      skills: ['trial-outcomes'],
+      filter: { table: 'trial_outcomes' },
+      answerNot: /target product profile|\bTPP\b/i,
+      maxToolCalls: 4,
+    },
+  },
+  {
+    // TPP skill: an approved drug's own data is a normal lookup, not a TPP.
+    id: 'tpp-no-activation-lookup',
+    category: 'agent-behavior',
+    cancerSlug: CM,
+    question: 'What was the median PFS for nivolumab plus ipilimumab in first-line melanoma?',
+    expect: {
+      skills: ['trial-outcomes'],
+      filter: { table: 'trial_outcomes', args: { drug: /ipilimumab|nivolumab/i } },
+      answerNot: /target product profile/i,
+      maxToolCalls: 4,
+    },
+  },
+  {
     id: 'what-exists',
     category: 'agent-behavior',
     cancerSlug: CM,
