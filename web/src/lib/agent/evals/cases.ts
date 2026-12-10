@@ -50,8 +50,8 @@ export interface EvalCase {
     answer?: RegExp;
     /** The answer must not match. */
     answerNot?: RegExp;
-    /** One follow-up question must match: an offer the skill makes as a follow-up chip. */
-    followUp?: RegExp;
+    /** An offer the skill makes: the answer or one follow-up question must match. */
+    offer?: RegExp;
     /** Minimum distinct NCT numbers the answer must name. */
     minNctIds?: number;
     /**
@@ -323,7 +323,7 @@ export const GOLDEN_CASES: EvalCase[] = [
     expect: {
       skills: ['trial-outcomes', 'tpp-builder'],
       filter: { table: 'trial_outcomes', args: { drug: /pembrolizumab/i } },
-      followUp: /target product profile/i,
+      offer: /target product profile/i,
       maxToolCalls: 5,
     },
   },

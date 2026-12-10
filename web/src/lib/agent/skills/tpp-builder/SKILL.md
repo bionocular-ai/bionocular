@@ -205,12 +205,14 @@ review."
 ## Answer shape
 
 For a full TPP only, this replaces the usual answer shape: the bars are the
-answer. Every other answer, including a narrower question answered under rule
+answer, with no scope or count sentence before them and no offer of a TPP
+after them. Every other answer, including a narrower question answered under rule
 1, keeps the usual shape.
 
 1. One line: built as a target product profile, with the setting and any
    assumption.
-2. One table: Attribute | Minimum | Target | Stretch. Each cell is the value
+2. One table: Attribute | Minimum | Target | Stretch (safety rows leave Stretch
+   empty). Each cell is the value
    quoted as the row reports it, with its unit, then the arm and its NCT id
    or abstract ID. A
    bar with no benchmark row says "not in the database".

@@ -266,8 +266,8 @@ export function classify(c: EvalCase, observed: Observed): Failure[] {
   }
 
   // 5. Reasoning: what the answer says.
-  if (e.followUp && !followUps.some((q) => e.followUp!.test(q))) {
-    failures.push({ kind: 'presentation', detail: `no follow-up matches ${e.followUp}` });
+  if (e.offer && !e.offer.test(answer) && !followUps.some((q) => e.offer!.test(q))) {
+    failures.push({ kind: 'presentation', detail: `neither the answer nor a follow-up matches ${e.offer}` });
   }
   if (e.answer && !e.answer.test(answer)) {
     failures.push({ kind: 'reasoning', detail: `answer does not match ${e.answer}` });

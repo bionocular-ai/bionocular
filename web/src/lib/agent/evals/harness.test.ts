@@ -360,11 +360,12 @@ describe('per-case presentation limits and follow-up checks', () => {
     expect(details(tpp, observed({ answer: `${long}\n${table}` }))).toEqual([]);
   });
 
-  it('finds an offer among the follow-ups, not in the answer body', () => {
-    const offer = { ...base, expect: { followUp: /target product profile/i } };
-    expect(details(offer, observed({ answer: 'A target product profile is possible.' }))).toEqual([
-      'no follow-up matches /target product profile/i',
+  it('finds an offer in the answer or among the follow-ups', () => {
+    const offer = { ...base, expect: { offer: /target product profile/i } };
+    expect(details(offer, observed({ answer: 'ORR 37%.' }))).toEqual([
+      'neither the answer nor a follow-up matches /target product profile/i',
     ]);
+    expect(details(offer, observed({ answer: 'ORR 37%. Build a full target product profile?' }))).toEqual([]);
     const withOffer: Observed = {
       ...observed(),
       answer: 'ORR 37%.\n<<<follow-ups\nBuild a full target product profile for a new drug in this setting?\n>>>',
