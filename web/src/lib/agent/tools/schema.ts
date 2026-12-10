@@ -800,8 +800,9 @@ export function explainUnknownColumn(guess: string): string {
   const untracked = words.filter((w) => w.length > 3 && !squashed.some((c) => c.includes(w)));
   if (untracked.length > 0) {
     return (
-      `\`${guess}\`: no trial_outcomes column covers ${untracked.map((w) => `\`${w}\``).join(', ')}, so the ` +
-      'database does not track it. Say so; do not say the trials did not report it.'
+      `\`${guess}\`: no trial_outcomes column is named for ${untracked.map((w) => `\`${w}\``).join(', ')}. ` +
+      'It may be counted in a broader column (a class total or immune-related AEs); otherwise the database ' +
+      'does not track it. Say which; do not say the trials did not report it.'
     );
   }
   const scored = columns
