@@ -23,7 +23,12 @@ export interface AgentModelSpec {
   provider: string;
   id: string;
   /** USD per million tokens, for the cost estimate on every run record. */
-  pricing: { inputPer1M: number; outputPer1M: number };
+  pricing: {
+    inputPer1M: number;
+    outputPer1M: number;
+    /** A higher rate for the whole call once its prompt passes `overTokens`. */
+    longPrompt?: { overTokens: number; inputPer1M: number; outputPer1M: number };
+  };
   /** Sent with every call; the one place model-specific behaviour is set. */
   providerOptions?: ToolLoopAgentSettings['providerOptions'];
   /**
@@ -98,8 +103,11 @@ export const MODELS: Record<string, AgentModelSpec> = {
     name: 'haiku-5.5',
     provider: 'anthropic',
     id: 'claude-haiku-5-5',
-    // shortcut: the <=100K-token rate card; prompts over 100K bill at $0.50/$2.50, so long runs are underestimated.
-    pricing: { inputPer1M: 0.1, outputPer1M: 0.5 },
+    pricing: {
+      inputPer1M: 0.1,
+      outputPer1M: 0.5,
+      longPrompt: { overTokens: 100_000, inputPer1M: 0.5, outputPer1M: 2.5 },
+    },
     create: () => anthropic('claude-haiku-5-5'),
   },
 };
@@ -142,13 +150,22 @@ export function resolveModel(name: string = process.env.AGENT_MODEL ?? DEFAULT_M
   return spec;
 }
 
-/** USD for one run, from the provider's reported token counts. */
+/**
+ * USD for one run, summed per model call: a long-prompt rate applies to the
+ * call whose prompt passes the threshold, so a run total cannot be priced at once.
+ */
 export function estimateCostUsd(
-  usage: { inputTokens?: number; outputTokens?: number } | undefined,
+  steps: ReadonlyArray<{ usage: { inputTokens?: number; outputTokens?: number } }>,
   spec: AgentModelSpec,
 ): number | undefined {
-  if (!usage) return undefined;
-  const input = usage.inputTokens ?? 0;
-  const output = usage.outputTokens ?? 0;
-  return (input * spec.pricing.inputPer1M + output * spec.pricing.outputPer1M) / 1_000_000;
+  if (steps.length === 0) return undefined;
+  let usd = 0;
+  for (const { usage } of steps) {
+    const input = usage.inputTokens ?? 0;
+    const output = usage.outputTokens ?? 0;
+    const long = spec.pricing.longPrompt;
+    const rate = long && input > long.overTokens ? long : spec.pricing;
+    usd += input * rate.inputPer1M + output * rate.outputPer1M;
+  }
+  return usd / 1_000_000;
 }
