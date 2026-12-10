@@ -94,7 +94,7 @@ exports[`lookup_trial per session > melanoma lookup is unchanged 1`] = `
           "nullsFirst": false,
         },
       ],
-      "projection": "id, source_type, source_name, abstract_id, publication_id, source_url, nct_id, arm_name, generic_name, line_of_treatment, num_patients, median_pfs, hr_pfs, median_os, hr_os, orr, dcr, median_dor, grade_3_plus_trae_pct, serious_ae_pct, is_nr, is_lt, expert_review",
+      "projection": "id, source_type, abstract_id, publication_id, source_url, nct_id, arm_name, generic_name, line_of_treatment, num_patients, median_pfs, hr_pfs, median_os, hr_os, orr, dcr, median_dor, grade_3_plus_trae_pct, serious_ae_pct, is_nr, is_lt, expert_review",
       "table": "trial_outcomes",
     },
     {

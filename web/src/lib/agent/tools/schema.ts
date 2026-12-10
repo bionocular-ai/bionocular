@@ -153,7 +153,9 @@ const grade3PlusColumns = (family: 'ae' | 'trae' | 'teae'): string[] =>
  * of adverse-event rates with no arm name is not an answer.
  */
 const TRIAL_OUTCOMES_IDENTITY = [
-  'id', 'source_type', 'source_name', 'abstract_id', 'publication_id',
+  // No `source_name`: it is a loader batch label ("Batch-I_14"), never a
+  // reference, and the model cited it as one.
+  'id', 'source_type', 'abstract_id', 'publication_id',
   // The only reference a web-scraped readout has - no abstract or publication
   // ID - so without it the arm cites nothing. Null, and dropped, everywhere else.
   'source_url', 'nct_id',
@@ -385,7 +387,7 @@ const TABLE_DEFINITIONS = {
     // not reached" - the opposite clinical claim. On the 189-row target result
     // set, 33 rows carry `is_nr` and `median_dor` is the marked column on 16.
     conciseProjection:
-      'id, source_type, source_name, abstract_id, publication_id, source_url, nct_id, arm_name, ' +
+      'id, source_type, abstract_id, publication_id, source_url, nct_id, arm_name, ' +
       'generic_name, line_of_treatment, num_patients, median_pfs, hr_pfs, median_os, ' +
       'hr_os, orr, dcr, median_dor, grade_3_plus_trae_pct, serious_ae_pct, is_nr, is_lt, expert_review',
     filters: {
