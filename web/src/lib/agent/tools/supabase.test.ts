@@ -961,6 +961,11 @@ describe('trial_outcomes projection', () => {
     expect(columns('detailed')).toContain('source_url');
   });
 
+  it('never selects source_name, a loader batch label the model cited as a reference', () => {
+    expect(columns('concise')).not.toContain('source_name');
+    expect(columns('detailed')).not.toContain('source_name');
+  });
+
   it('drops the other family when the question is about only one', () => {
     const efficacy = projectionFor('trial_outcomes', 'detailed', 'efficacy').split(', ');
     const safety = projectionFor('trial_outcomes', 'detailed', 'safety').split(', ');
