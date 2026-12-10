@@ -14,6 +14,7 @@ import {
   projectionFor,
   viaFilters,
   type AgentTable,
+  explainUnknownColumn,
 } from './schema';
 import { collectIdentifiers, createTurnState } from './turn';
 
@@ -757,7 +758,41 @@ describe('query_proprietary_data', () => {
     );
 
     expect(result).toMatchObject({ ok: false, reason: 'unknown_column', unknownColumns: ['grade_3_teae'] });
+    expect((result as { hint: string }).hint).toMatch(/closest: grade_3_teae_pct/);
     expect(fake.queries).toHaveLength(0);
+  });
+
+  it('reads the known columns when only some are guessed, and explains the rest', async () => {
+    const tools = toolsWith({ trial_outcomes: { rows: [{ nct_id: 'NCT1', orr: 40 }] } });
+
+    const result = await tools.query_proprietary_data.execute!(
+      { table: 'trial_outcomes', columns: ['orr', 'grade_3_plus_trae_myocarditis'], limit: 10 },
+      RUN_OPTIONS,
+    );
+
+    expect(result).toMatchObject({ ok: true, askedColumns: ['orr'], unreadColumns: ['grade_3_plus_trae_myocarditis'] });
+    expect((result as { unreadHint: string }).unreadHint).toMatch(/does not track it/);
+    expect(fake.queries[0].projection).not.toContain('myocarditis');    expect(fake.queries[0].filters).toContainEqual({
+      operator: 'or',
+      column: '',
+      value: 'orr.not.is.null,is_nr.cs.{orr},is_lt.cs.{orr}',
+    });
+  });
+});
+
+describe('explainUnknownColumn', () => {
+  it('points a spelled-out name at the abbreviated columns', () => {
+    expect(explainUnknownColumn('duration_of_response')).toMatch(/closest: dor_rate, median_dor/);
+    expect(explainUnknownColumn('overall_survival_rate_12m')).toMatch(/closest: os_rate_12m/);
+  });
+
+  it('says an identity column is already returned', () => {
+    expect(explainUnknownColumn('nct_id')).toMatch(/in every row already/);
+  });
+
+  it('says untracked only when no column contains the word, separators ignored', () => {
+    expect(explainUnknownColumn('grade_3_plus_trae_myocarditis')).toMatch(/does not track it/);
+    expect(explainUnknownColumn('grade3_colitis')).toMatch(/closest: grade_3_plus_ae_colitis/);
   });
 });
 

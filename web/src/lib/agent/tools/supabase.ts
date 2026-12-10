@@ -27,6 +27,7 @@ import {
   viaFilters,
   FUNDING_VALUES,
   TRIAL_OUTCOMES_ENDPOINTS,
+  explainUnknownColumn,
   type AgentColumn,
   type AgentTable,
   type FilterName,
@@ -430,17 +431,23 @@ export function buildSupabaseTools({ userId, cancerSlug, sessionId, traceId, tur
 
         // Checked here rather than as a schema enum: the enum is ~250 names,
         // re-sent with the tool definition on every step of every turn.
+        // One guessed name does not sink the read: the known columns are read
+        // and each guess comes back explained. Only an all-guess list refuses.
         const unknownColumns = (columns ?? []).filter((key) => !TRIAL_OUTCOMES_ENDPOINTS.has(key));
-        if (unknownColumns.length > 0) {
+        const readColumns = columns?.filter((key) => TRIAL_OUTCOMES_ENDPOINTS.has(key));
+        if (unknownColumns.length > 0 && !readColumns?.length) {
           return {
             ok: false as const,
             reason: 'unknown_column' as const,
             table,
             unknownColumns,
-            availableColumns: [...TRIAL_OUTCOMES_ENDPOINTS],
-            hint: 'Pass endpoint columns exactly as trial_outcomes names them.',
+            hint: unknownColumns.map(explainUnknownColumn).join(' '),
           };
         }
+        const unreadColumns =
+          unknownColumns.length > 0
+            ? { unreadColumns: unknownColumns, unreadHint: `Not read: ${unknownColumns.map(explainUnknownColumn).join(' ')}` }
+            : {};
 
         // Cancer scope is applied to every query, so on its own it narrows
         // nothing the caller chose. Without a second predicate a raised limit is
@@ -448,7 +455,7 @@ export function buildSupabaseTools({ userId, cancerSlug, sessionId, traceId, tur
         // tokens and carried 3 that mattered. `families` and trial_outcomes
         // `columns` narrow rows too: only rows reporting what was asked are read
         // (see below), which is what fits a whole-cancer read.
-        const reportedColumns = table === 'trial_outcomes' ? columns : undefined;
+        const reportedColumns = table === 'trial_outcomes' ? readColumns : undefined;
         const narrowed = [nctIds, sponsor, phase, status, drug, funding, biomarker, families, reportedColumns].some(
           (f) => f !== undefined,
         );
@@ -483,7 +490,7 @@ export function buildSupabaseTools({ userId, cancerSlug, sessionId, traceId, tur
           .map(([name]) => name);
         const activeVia = viaFilters(table, requested);
         const select =
-          projectionFor(table, detail ?? 'concise', endpoints ?? 'both', columns, families) +
+          projectionFor(table, detail ?? 'concise', endpoints ?? 'both', readColumns, families) +
           embedFor(table, activeVia);
 
         let query = supabase.from(table).select(select, { count: 'exact' }).limit(rowLimit);
@@ -686,13 +693,14 @@ export function buildSupabaseTools({ userId, cancerSlug, sessionId, traceId, tur
             table,
             appliedFilters: { ...applied, ...(nctIds ? { nctIds } : {}) },
             coverage,
+            ...unreadColumns,
             hint: 'Report this absence to the user. Do not substitute knowledge from outside these results.',
           };
         }
 
         // Echoed so the table drawn from this result knows which columns were
         // asked for without pairing outputs back to their inputs.
-        const askedColumns = columns && table === 'trial_outcomes' ? { askedColumns: columns } : {};
+        const askedColumns = readColumns && table === 'trial_outcomes' ? { askedColumns: readColumns } : {};
         // The answer's count sentence, counted from the table the reader will
         // see: the model's own tally of the rows drifted between runs.
         const drawn = table === 'trial_outcomes' ? toTurnTable([{ ok: true, table, ...askedColumns, rows }]) : null;
@@ -702,6 +710,7 @@ export function buildSupabaseTools({ userId, cancerSlug, sessionId, traceId, tur
           table,
           coverage: answered ? { ...coverage, answered } : coverage,
           ...askedColumns,
+          ...unreadColumns,
           rows,
         };
         turn.spend(JSON.stringify(result).length);

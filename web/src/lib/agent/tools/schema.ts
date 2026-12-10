@@ -774,6 +774,48 @@ export function projectionFor(
   return [...new Set([...columns, ...extra])].join(', ');
 }
 
+/** Phrases a guess spells out that trial_outcomes columns abbreviate. */
+const COLUMN_ABBREVIATIONS: Array<[RegExp, string]> = [
+  [/duration_of_response/g, 'dor'],
+  [/progression_free_survival/g, 'pfs'],
+  [/overall_survival/g, 'os'],
+  [/(objective|overall)_response_rate/g, 'orr'],
+];
+
+/**
+ * What to tell the model about a `columns` entry trial_outcomes does not have:
+ * the identity column it already gets, the closest real columns, or that a
+ * word in it matches no column at all, so the database does not track it.
+ * Rarer shared words weigh more, so `myocarditis` would outrank `grade`.
+ */
+export function explainUnknownColumn(guess: string): string {
+  if (TRIAL_OUTCOMES_IDENTITY.includes(guess)) return `\`${guess}\` is in every row already.`;
+  const normal = COLUMN_ABBREVIATIONS.reduce((g, [phrase, abbr]) => g.replace(phrase, abbr), guess.toLowerCase());
+  const words = normal.split(/[^a-z0-9]+/).filter(Boolean);
+  const columns = [...TRIAL_OUTCOMES_ENDPOINTS];
+  const wordsOf = (column: string) => new Set(column.split('_'));
+  const df = new Map(words.map((w) => [w, columns.filter((c) => wordsOf(c).has(w)).length]));
+  // Matched against names with the separators dropped, so `grade3` still finds grade_3_*.
+  const squashed = columns.map((c) => c.replace(/_/g, ''));
+  const untracked = words.filter((w) => w.length > 3 && !squashed.some((c) => c.includes(w)));
+  if (untracked.length > 0) {
+    return (
+      `\`${guess}\`: no trial_outcomes column is named for ${untracked.map((w) => `\`${w}\``).join(', ')}. ` +
+      'It may be counted in a broader column (a class total or immune-related AEs); otherwise the database ' +
+      'does not track it. Say which; do not say the trials did not report it.'
+    );
+  }
+  const scored = columns
+    .map((c) => ({ c, score: words.reduce((sum, w) => sum + (wordsOf(c).has(w) ? Math.log(columns.length / df.get(w)!) : 0), 0) }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || a.c.length - b.c.length)
+    .slice(0, 3)
+    .map((x) => x.c);
+  return scored.length
+    ? `\`${guess}\` is not a column; closest: ${scored.join(', ')}.`
+    : `\`${guess}\` is not a column and nothing close matches.`;
+}
+
 export function projectionColumns(table: AgentTable): string[] {
   return AGENT_TABLES[table].projection.split(',').map((c) => c.trim());
 }
