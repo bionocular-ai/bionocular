@@ -149,7 +149,10 @@ same trial and arm: efficacy, safety and the curve.
 - Connect a curve to efficacy and safety only when the rows share the NCT id
   and the regimen. When the curve and the outcome row come from different
   publications or dates, name both.
-- Name every trial by its NCT id: the curves drawn are the trials you name.
+- The curves drawn are exactly the trials the answer names, anywhere in it;
+  an answer naming none draws every curve read. So after the count sentence,
+  write one line, `Curves: ` then the NCT id of every trial whose curves
+  answer the question (for "approved", the trials of approved regimens).
 - An approved regimen with no curve is listed as having no curve in the
   database. Curves from different trials are never compared as randomised.
 
