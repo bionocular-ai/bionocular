@@ -10,6 +10,7 @@ Tables:
 - \`km_curves\`: digitised Kaplan-Meier survival curves reconstructed from published figures (trial key: nct_id; filters: drug (phase, status, funding via clinical_trials))
 - \`news_feed\`: scraped oncology news and conference coverage (trial key: nct_ids; filters: drug)
 - \`approved_therapies\`: NCCN-listed therapies and whether each is FDA-approved for this cancer type (no trial key; filters: drug, biomarker)
+This list is the answer to "what data do you have": give it without querying each table, or with one query if the user wants an example.
 
 Filters are named parameters, not column expressions; one marked "via clinical_trials" above joins through the trial registry instead of reading a column on that table, so it excludes rows with no nct_id - \`coverage.viaJoin\` reports how many that excluded.
 

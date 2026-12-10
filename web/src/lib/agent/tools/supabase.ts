@@ -272,8 +272,8 @@ const FAMILIES_INPUT = {
     .min(1)
     .optional()
     .describe(
-      'arm_outcomes only: the value families the question is about; the others are left out of ' +
-        '`values`. Defaults to every family. outcome_fields gives the family of each field.',
+      'arm_outcomes: the value families the question is about; the others are left out of ' +
+        '`values`. Defaults to every family. outcome_fields: only the definitions of fields in these families.',
     ),
 };
 
@@ -287,7 +287,9 @@ export function buildSupabaseTools({ userId, cancerSlug, sessionId, traceId, tur
       description:
         "Query Bionocular's own oncology database. This is the only source of data available - " +
         'there is no live registry or literature lookup. Every query is automatically restricted ' +
-        `to the dashboard's cancer type, so do not ask for one.\n\nTables:\n${describeTables(tables)}\n\n` +
+        `to the dashboard's cancer type, so do not ask for one.\n\nTables:\n${describeTables(tables)}\n` +
+        'This list is the answer to "what data do you have": give it without querying each table, ' +
+        'or with one query if the user wants an example.\n\n' +
         'Filters are named parameters, not column expressions; one marked "via clinical_trials" ' +
           'above joins through the trial registry instead of reading a column on that table, so it ' +
           'excludes rows with no nct_id - `coverage.viaJoin` reports how many that excluded.\n\n' +
@@ -403,7 +405,7 @@ export function buildSupabaseTools({ userId, cancerSlug, sessionId, traceId, tur
         // Each narrows one outcome shape; on another table it would narrow
         // nothing and read as if it had.
         const misplaced =
-          families !== undefined && table !== 'arm_outcomes'
+          families !== undefined && table !== 'arm_outcomes' && table !== 'outcome_fields'
             ? 'families'
             : HEME_TABLE_NAMES.includes(table)
               ? columns !== undefined
@@ -421,7 +423,7 @@ export function buildSupabaseTools({ userId, cancerSlug, sessionId, traceId, tur
             supportedFilters: supportedFilters(table),
             hint:
               misplaced === 'families'
-                ? `\`families\` narrows arm_outcomes only. Query \`${table}\` without it.`
+                ? `\`families\` narrows arm_outcomes and outcome_fields only. Query \`${table}\` without it.`
                 : `\`${misplaced}\` applies to trial_outcomes only. On arm_outcomes, narrow \`values\` with \`families\` instead.`,
           };
         }
@@ -515,7 +517,8 @@ export function buildSupabaseTools({ userId, cancerSlug, sessionId, traceId, tur
             : families.length === 1
               ? q.not(`values->${families[0]}`, 'is', null)
               : q.or(families.map((f) => `values->${f}.not.is.null`).join(','));
-        query = reportingFamilies(query);
+        // The field dictionary carries its family as a plain column.
+        query = table === 'outcome_fields' && families ? query.in('family', families) : reportingFamilies(query);
 
         const named: Array<[FilterName, string | readonly string[] | undefined]> = [
           ['sponsor', sponsor],
@@ -602,7 +605,7 @@ export function buildSupabaseTools({ userId, cancerSlug, sessionId, traceId, tur
         // Trimmed before the size budget runs, so the budget measures what the
         // model will actually be sent. The per-call cap and what is left of the
         // turn's budget both apply; whichever is tighter names the truncation.
-        const nested = families ? nestFamilies(data ?? [], families) : (data ?? []);
+        const nested = families && table === 'arm_outcomes' ? nestFamilies(data ?? [], families) : (data ?? []);
         const fetched = dropEmpty(compactInterventions(flattenEmbeds(nested, table)));
         const matched = count ?? fetched.length;
         const remaining = turn.remainingChars();
