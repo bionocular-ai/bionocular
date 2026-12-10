@@ -384,7 +384,12 @@ export function buildSupabaseTools({ userId, cancerSlug, sessionId, traceId, tur
           .describe(`Raise toward ${MAX_ROWS} when the user asks for a complete set.`),
         // Typed as always present: a melanoma session's schema has no
         // `families`, so the field is simply undefined there.
-      }).extend(heme ? FAMILIES_INPUT : ({} as typeof FAMILIES_INPUT)),
+      })
+        // Not offered in a heme session: they narrow trial_outcomes only, and
+        // the model reached for them on arm_outcomes and was refused. Typed as
+        // always present, like `families`.
+        .omit(heme ? ({ endpoints: true, columns: true } as Record<never, true>) : {})
+        .extend(heme ? FAMILIES_INPUT : ({} as typeof FAMILIES_INPUT)),
       execute: async (args) =>
         runTool('query_proprietary_data', { traceId, turn }, args, async () => {
         const {
