@@ -1562,6 +1562,20 @@ describe('heme sessions', () => {
     expect(fake.queries).toHaveLength(0);
   });
 
+  it('offers endpoints and columns in a melanoma session only', () => {
+    const properties = (tools: ReturnType<typeof toolsWith>) =>
+      Object.keys(
+        (z.toJSONSchema(tools.query_proprietary_data.inputSchema as unknown as z.ZodType) as {
+          properties: Record<string, unknown>;
+        }).properties,
+      );
+
+    expect(properties(toolsWith())).toEqual(expect.arrayContaining(['endpoints', 'columns']));
+    expect(properties(hemeTools())).not.toContain('endpoints');
+    expect(properties(hemeTools())).not.toContain('columns');
+    expect(properties(hemeTools())).toContain('families');
+  });
+
   it.each([
     ['columns', { columns: ['median_pfs'] }],
     ['endpoints', { endpoints: 'safety' as const }],
