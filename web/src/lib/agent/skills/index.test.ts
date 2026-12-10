@@ -84,8 +84,8 @@ describe('skills', () => {
   // Melanoma sessions must stay as they were before heme: same skills, same order.
   it('melanoma sessions keep the original four skills in their original order', () => {
     const original = ['trial-outcomes', 'trial-landscape', 'coverage-and-citation', 'standard-of-care'];
-    expect(skillsFor('Cutaneous Melanoma')).toEqual([...original, 'efficacy-safety-survival', 'nccn-cutaneous', 'disease-cutaneous']);
-    expect(skillsFor('Uveal Melanoma')).toEqual([...original, 'efficacy-safety-survival', 'disease-uveal']);
+    expect(skillsFor('Cutaneous Melanoma')).toEqual([...original, 'efficacy-safety-survival', 'tpp-builder', 'nccn-cutaneous', 'disease-cutaneous']);
+    expect(skillsFor('Uveal Melanoma')).toEqual([...original, 'efficacy-safety-survival', 'tpp-builder', 'disease-uveal']);
   });
 
   it('offers each skin cancer type its own disease skill and no other', () => {
@@ -158,6 +158,17 @@ describe('skills', () => {
     expect(body).toMatch(/ecological fallacy/);
     expect(body).toMatch(/Never a single composite score/);
     expect(skillsFor('Multiple Myeloma')).not.toContain('efficacy-safety-survival');
+  });
+
+  // TPP: bars come from reported values only; nothing the tools cannot compute.
+  it('tpp-builder sets bars from reported values and is melanoma-only', () => {
+    const { body } = loadSkill('tpp-builder');
+    expect(body).toMatch(/never work them out yourself/);
+    expect(body).toMatch(/Never read a value off a curve/);
+    expect(body).toMatch(/Failures are mandatory/);
+    expect(body).toMatch(/Never pool/);
+    expect(body).toMatch(/Program decisions need clinical, regulatory and commercial/);
+    expect(skillsFor('Multiple Myeloma')).not.toContain('tpp-builder');
   });
 
   it('lists every skill for the system prompt, one line each', () => {

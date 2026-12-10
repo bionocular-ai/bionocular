@@ -343,3 +343,33 @@ describe('ABSENCE', () => {
   it('does not read a reported result as absence', () =>
     expect(ABSENCE.test('Zorblatinib showed an ORR of 41% in 2 trials.')).toBe(false));
 });
+
+describe('per-case presentation limits and follow-up checks', () => {
+  const base: EvalCase = { id: 'x', category: 'agent-behavior', cancerSlug: 'cutaneous-melanoma', question: 'q', expect: {} };
+  const details = (c: EvalCase, o: Observed) => classify(c, o).map((f) => f.detail);
+  const long = 'word '.repeat(300);
+  const table = ['| a | b |', '|---|---|', ...Array.from({ length: 7 }, (_, i) => `| ${i} | v |`)].join('\n');
+
+  it('holds every answer to 250 words and 5 table rows by default', () => {
+    expect(details(base, observed({ answer: long }))).toEqual(['answer runs 300 words, max 250']);
+    expect(details(base, observed({ answer: table }))).toEqual(['answer reproduces 8 table rows, max 5; the app draws the rows']);
+  });
+
+  it('lets a case raise both limits for a skill whose answer is a table', () => {
+    const tpp = { ...base, expect: { maxWords: 500, maxTableRows: 10 } };
+    expect(details(tpp, observed({ answer: `${long}\n${table}` }))).toEqual([]);
+  });
+
+  it('finds an offer in the answer or among the follow-ups', () => {
+    const offer = { ...base, expect: { offer: /target product profile/i } };
+    expect(details(offer, observed({ answer: 'ORR 37%.' }))).toEqual([
+      'neither the answer nor a follow-up matches /target product profile/i',
+    ]);
+    expect(details(offer, observed({ answer: 'ORR 37%. Build a full target product profile?' }))).toEqual([]);
+    const withOffer: Observed = {
+      ...observed(),
+      answer: 'ORR 37%.\n<<<follow-ups\nBuild a full target product profile for a new drug in this setting?\n>>>',
+    };
+    expect(details(offer, withOffer)).toEqual([]);
+  });
+});

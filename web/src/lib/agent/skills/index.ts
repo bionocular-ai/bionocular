@@ -16,7 +16,7 @@ import path from 'node:path';
 import { isHemeCancerType } from '@/lib/heme-cancers';
 
 export const SKILL_NAMES = [
-  'trial-outcomes', 'trial-landscape', 'coverage-and-citation', 'standard-of-care', 'heme-outcomes', 'efficacy-safety-survival', 'nccn-cutaneous',
+  'trial-outcomes', 'trial-landscape', 'coverage-and-citation', 'standard-of-care', 'heme-outcomes', 'efficacy-safety-survival', 'tpp-builder', 'nccn-cutaneous',
   'disease-cutaneous', 'disease-acral', 'disease-mucosal', 'disease-uveal', 'disease-brain-mets', 'disease-bcc', 'disease-cscc', 'disease-merkel',
 ] as const;
 export type SkillName = (typeof SKILL_NAMES)[number];
@@ -26,7 +26,7 @@ export type SkillName = (typeof SKILL_NAMES)[number];
  * (outcomes, landscape, approvals) and gain the heme outcomes skill.
  */
 const HEME_SKILLS: readonly SkillName[] = ['heme-outcomes'];
-const MELANOMA_ONLY_SKILLS: readonly SkillName[] = ['trial-outcomes', 'trial-landscape', 'standard-of-care', 'efficacy-safety-survival'];
+const MELANOMA_ONLY_SKILLS: readonly SkillName[] = ['trial-outcomes', 'trial-landscape', 'standard-of-care', 'efficacy-safety-survival', 'tpp-builder'];
 
 /**
  * NCCN Melanoma: Cutaneous covers acral melanoma and brain metastases too.

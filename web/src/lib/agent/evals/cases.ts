@@ -50,6 +50,8 @@ export interface EvalCase {
     answer?: RegExp;
     /** The answer must not match. */
     answerNot?: RegExp;
+    /** An offer the skill makes: the answer or one follow-up question must match. */
+    offer?: RegExp;
     /** Minimum distinct NCT numbers the answer must name. */
     minNctIds?: number;
     /**
@@ -60,6 +62,10 @@ export interface EvalCase {
     countAwareness?: boolean;
     /** When the lookup found no outcome rows, the answer must say so. */
     absenceIfNoOutcomes?: boolean;
+    /** Most words before the follow-ups, where a skill's answer shape is longer (a full TPP). Default 250. */
+    maxWords?: number;
+    /** Most table rows the answer may write itself, where a skill's answer shape is a table. Default 5. */
+    maxTableRows?: number;
   };
 }
 
@@ -287,6 +293,64 @@ export const GOLDEN_CASES: EvalCase[] = [
       filter: { table: 'trial_outcomes', args: { drug: /ipilimumab|nivolumab/i } },
       answer: /arm[- ]level|patient[- ]level|individual patients/i,
       maxToolCalls: 5,
+    },
+  },
+  {
+    // TPP skill: a new drug entering a trial activates it without the word TPP.
+    id: 'tpp-new-antibody-pd1',
+    category: 'clinical-reasoning',
+    cancerSlug: CM,
+    question:
+      'Our new antibody is entering phase 2 in combination with an approved PD-1 drug in first-line melanoma. What does it need to show?',
+    expect: {
+      skills: ['trial-outcomes', 'tpp-builder'],
+      filter: { table: 'trial_outcomes' },
+      answer: /target product profile/i,
+      // approvals, outcomes per benchmark drug (efficacy and safety need two
+      // calls: five columns each), curves, landscape.
+      maxToolCalls: 8,
+      // A full TPP is the bars table: the skill's answer shape, not the usual one.
+      maxWords: 500,
+      maxTableRows: 10,
+    },
+  },
+  {
+    // TPP skill: a narrower question still activates it, then offers the full TPP.
+    id: 'tpp-narrow-orr',
+    category: 'clinical-reasoning',
+    cancerSlug: CM,
+    question: 'What ORR would a new drug need to beat pembrolizumab in first-line melanoma?',
+    expect: {
+      skills: ['trial-outcomes', 'tpp-builder'],
+      filter: { table: 'trial_outcomes', args: { drug: /pembrolizumab/i } },
+      offer: /target product profile/i,
+      maxToolCalls: 5,
+    },
+  },
+  {
+    // TPP skill: comparing regimens that already exist is not a TPP.
+    id: 'tpp-no-activation-comparison',
+    category: 'agent-behavior',
+    cancerSlug: CM,
+    question: 'Is nivolumab plus ipilimumab better than pembrolizumab in first-line melanoma?',
+    expect: {
+      skills: ['trial-outcomes'],
+      filter: { table: 'trial_outcomes' },
+      answerNot: /target product profile|\bTPP\b/i,
+      maxToolCalls: 4,
+    },
+  },
+  {
+    // TPP skill: an approved drug's own data is a normal lookup, not a TPP.
+    id: 'tpp-no-activation-lookup',
+    category: 'agent-behavior',
+    cancerSlug: CM,
+    question: 'What was the median PFS for nivolumab plus ipilimumab in first-line melanoma?',
+    expect: {
+      skills: ['trial-outcomes'],
+      filter: { table: 'trial_outcomes', args: { drug: /ipilimumab|nivolumab/i } },
+      answerNot: /target product profile/i,
+      maxToolCalls: 4,
     },
   },
   {
