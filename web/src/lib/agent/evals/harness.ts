@@ -420,7 +420,7 @@ export async function runCase(
       latencyMs,
       inputTokens: result.totalUsage.inputTokens,
       outputTokens: result.totalUsage.outputTokens,
-      costUsd: estimateCostUsd(result.totalUsage, model),
+      costUsd: estimateCostUsd(result.steps, model),
     },
     toolCalls: calls,
     skillsLoaded: observed.skillsLoaded,

@@ -104,7 +104,7 @@ export function buildRunRecord({
       cached: totalUsage?.cachedInputTokens,
       reasoning: totalUsage?.reasoningTokens,
     },
-    costUsd: estimateCostUsd(totalUsage, model),
+    costUsd: estimateCostUsd(steps, model),
     latencyMs: finishedAt - startedAt,
     firstTokenMs: firstTokenAt === undefined ? undefined : firstTokenAt - startedAt,
     toolCalls: turn.toolCalls,

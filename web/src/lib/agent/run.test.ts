@@ -47,6 +47,26 @@ describe('buildRunRecord', () => {
     expect(record.toolCalls[0]).toMatchObject({ tool: 'query_proprietary_data', rows: 3 });
   });
 
+  it('prices each call on its own prompt length, so only the long call pays the long-prompt rate', () => {
+    const record = buildRunRecord({
+      traceId: 't',
+      cancerType: 'c',
+      model: MODELS['haiku-5.5'],
+      promptVersion: 'v',
+      fastPath: null,
+      steps: [
+        { usage: { inputTokens: 100_000, outputTokens: 200 } },
+        { usage: { inputTokens: 120_000, outputTokens: 400 } },
+      ],
+      totalUsage: { inputTokens: 220_000, outputTokens: 600 },
+      turn: createTurnState(),
+      startedAt: 0,
+      finishedAt: 10,
+    });
+    // 100k in at $0.10/M + 200 out at $0.50/M, then 120k in at $0.50/M + 400 out at $2.50/M.
+    expect(record.costUsd).toBeCloseTo(0.0101 + 0.061, 6);
+  });
+
   it('records a failed turn with its error and no usage', () => {
     const record = buildRunRecord({
       traceId: 't',
