@@ -101,8 +101,8 @@ Load `trial-outcomes` for how to query and read the rows, and
    `os_rate_9m`, `os_rate_12m`); safety `grade_3_plus_trae_pct`,
    `trae_discontinuation_pct`, `trae_death_pct`.
 3. `km_curves` (read whole, once) for `published_median` and
-   `published_rate` at `rate_timepoint`, cited with the figure and
-   `reference`. Never read a value off a curve.
+   `published_rate` at `rate_timepoint`, cited with the population and the
+   readout named from `reference`. Never read a value off a curve.
 4. For the competitive landscape, `trial_landscape` with `phase` and the
    class's `drug` or the setting's `biomarker`.
 
@@ -121,7 +121,7 @@ Assign each arm one role, from the rows:
 | FAILURE | same-class or same-setting arms that missed or were marginal |
 
 Failures are mandatory: a recent negative or borderline trial sets the bar the
-product must clear. If none is in the database, say so.
+product must clear. If none was reported, say so.
 
 Name a regimen only as a row names it. When a result holds one arm of a trial
 (a `drug` filter returns the arms with that drug), do not name the trial's
@@ -213,11 +213,13 @@ after them. Every other answer, including a narrower question answered under rul
    assumption.
 2. One table: Attribute | Minimum | Target | Stretch (safety rows leave Stretch
    empty). Each cell is the value
-   quoted as the row reports it, with its unit, then the arm and its NCT id
-   or abstract ID. A
-   bar with no benchmark row says "not in the database".
+   quoted as the row reports it, with its unit, then the arm, its NCT id
+   and its readout (journal or conference, and year). A
+   bar with no benchmark row says "no benchmark reported".
 3. Benchmarks: one line per role naming the arms and their IDs, failures
-   included. The values are in the table; do not repeat them.
+   included. The values are in the table; do not repeat them. Then the
+   `Curves: ` line naming the NCT id of each benchmark trial, so their
+   curves are drawn beside the bars.
 4. Not computed: one line listing what the TPP needs that no tool gives
    (confidence intervals, pooled estimates, event counts).
 5. At most three caveats, one sentence each: cross-trial comparison, thin
