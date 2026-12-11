@@ -67,8 +67,8 @@ describe('TurnKmChartView', () => {
     ]);
     const html = renderToStaticMarkup(<TurnKmChartView panels={panels} />);
     expect(html).toContain('2 of 2 figures');
-    expect(html).toContain('>Overall</figcaption>');
-    expect(html).toContain('>LAG-3 expression &lt;1%</figcaption>');
+    expect(html).toContain('>Overall · OS</figcaption>');
+    expect(html).toContain('>LAG-3 expression &lt;1% · OS</figcaption>');
     expect(html).not.toMatch(/<span[^>]*>Relatlimab \+ nivolumab, LAG-3/);
   });
 

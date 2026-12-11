@@ -61,6 +61,8 @@ interface KaplanMeierChartProps {
   axis?: { max: number; ticks: number[] };
   /** Height classes, for a smaller chart set beside others. */
   heightClassName?: string;
+  /** Label each line's end with its endpoint; off where a caption already names the one endpoint. */
+  endLabels?: boolean;
 }
 
 // Line style per series, by position: the KM page's two endpoints, or up to four figures under an agent answer.
@@ -177,6 +179,7 @@ export default function KaplanMeierChart({
   colors: keyColors,
   axis: sharedAxis,
   heightClassName = 'h-[460px] sm:h-[560px]',
+  endLabels = true,
 }: KaplanMeierChartProps) {
   const curves = useMemo(() => series.flatMap((s) => s.curves), [series]);
   const data = useMemo(() => toWideSeries(curves), [curves]);
@@ -242,7 +245,7 @@ export default function KaplanMeierChart({
             dot={false}
             connectNulls
             isAnimationActive={false}
-            label={endLabel(s.endpoint, lastIndex(data, c.id), colors.get(c.id)!)}
+            label={endLabels ? endLabel(s.endpoint, lastIndex(data, c.id), colors.get(c.id)!) : undefined}
           />
         )))}
         </LineChart>

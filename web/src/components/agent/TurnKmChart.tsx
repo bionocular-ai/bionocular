@@ -61,11 +61,13 @@ export function TurnKmChartView({ panels, initialPicked }: { panels: KmPanel[]; 
   // Unchecked arms keep their colour, so a line comes back the colour it left;
   // an arm is one colour in every population ("Nivolumab, LAG-3 ..." is Nivolumab).
   const colors = armColors(figures.map((f) => f.curves.map((c) => ({ ...c, arm_name: splitArm(c.arm_name)[0] }))));
+  // Every chart keys its arms in the same order, the order the first chart lists them.
+  const armOrder = [...new Set(figures.flatMap((f) => f.curves.map((c) => splitArm(c.arm_name)[0])))];
+  const keyed = (curves: KmPanel['curves']) =>
+    [...curves].sort((a, b) => armOrder.indexOf(splitArm(a.arm_name)[0]) - armOrder.indexOf(splitArm(b.arm_name)[0]));
   const axis = xAxisFor(figures.flatMap((f) => f.curves));
   const trials = new Set(figures.map((f) => f.nctId));
-  const endpoints = new Set(figures.map((f) => f.endpoint));
-  const caption = (figure: KmPanel) =>
-    [trials.size > 1 && figure.nctId, figure.title, endpoints.size > 1 && figure.endpoint].filter(Boolean).join(' · ');
+  const caption = (figure: KmPanel) => [trials.size > 1 && figure.nctId, figure.title, figure.endpoint].filter(Boolean).join(' · ');
 
   const toggleFigure = (key: string) =>
     setPicked((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : prev.length < MAX_FIGURES ? [...prev, key] : prev));
@@ -136,11 +138,12 @@ export function TurnKmChartView({ panels, initialPicked }: { panels: KmPanel[]; 
               colors={colors}
               axis={axis}
               heightClassName={figures.length > 1 ? 'h-[300px]' : undefined}
+              endLabels={figures.length === 1}
             />
             {/* The key, and the arm picker. */}
             <fieldset className="mt-1 flex min-w-0 flex-wrap gap-x-5 gap-y-1.5 text-[12.5px] text-(--brand-text)">
               <legend className="sr-only">{figure.label}</legend>
-              {figure.curves.map((curve) => (
+              {keyed(figure.curves).map((curve) => (
                 <label key={curve.id} className="inline-flex cursor-pointer items-center gap-2">
                   <input
                     type="checkbox"
