@@ -4,18 +4,28 @@ import { useState } from 'react';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import { useQuery } from '@tanstack/react-query';
 import { Check, ChevronDown } from 'lucide-react';
-import KaplanMeierChart, { armColors, SERIES_DASH, Swatch, type KmSeries } from '@/components/charts/KaplanMeierChart';
+import KaplanMeierChart, { armColors, Swatch, xAxisFor, type KmSeries } from '@/components/charts/KaplanMeierChart';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { kmCurvesApi } from '@/lib/api';
-import { kmCurveIds, panelsNamedIn, toKmPanels, type KmPanel } from '@/lib/agent/km-panels';
+import {
+  curvesLineNcts,
+  kmCurveIds,
+  openingPanels,
+  panelsNamedIn,
+  splitArm,
+  toKmPanels,
+  type KmPanel,
+} from '@/lib/agent/km-panels';
 import { cn } from '@/lib/utils';
 
 /**
- * The KM curves a turn read, drawn under its answer: up to four figures at
- * once, each arm switchable, the way the KM page picks them.
+ * The KM curves an answer names, drawn under it: up to four figures side by
+ * side on one time axis (a trial's overall population, then its subgroups),
+ * each arm switchable.
  *
  * The model saw the curve rows without their points; the points are fetched
- * here by id, so a reopened chat redraws from the ids it saved.
+ * here by id, so a reopened chat redraws from the ids it saved, and by NCT id
+ * for trials the answer's `Curves:` line names but the turn did not read.
  */
 
 const TRIGGER_CLASSES = cn(
@@ -30,8 +40,8 @@ const OPTION_CLASSES = cn(
   'focus:bg-(--brand-bg) data-[state=checked]:bg-(--brand-accent-light)/70 data-[state=checked]:font-semibold'
 );
 
-/** At most this many figures share the plot, as on the KM page. */
-const MAX_FIGURES = SERIES_DASH.length;
+/** At most this many figures sit side by side. */
+const MAX_FIGURES = 4;
 
 /** The picked figures, in the order they were picked, each its own series without its unchecked arms. */
 export function pickedSeries(panels: KmPanel[], picked: string[], hidden: Set<string>): KmSeries[] {
@@ -42,15 +52,20 @@ export function pickedSeries(panels: KmPanel[], picked: string[], hidden: Set<st
 }
 
 export function TurnKmChartView({ panels, initialPicked }: { panels: KmPanel[]; initialPicked?: string[] }) {
-  const [picked, setPicked] = useState<string[]>(() => initialPicked ?? (panels[0] ? [panels[0].key] : []));
+  const [picked, setPicked] = useState<string[]>(() => initialPicked ?? openingPanels(panels, MAX_FIGURES));
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
   if (panels.length === 0) return null;
 
   const figures = picked.flatMap((key) => panels.filter((p) => p.key === key));
   const series = pickedSeries(panels, picked, hidden);
-  // Unchecked arms keep their colour, so a line comes back the colour it left.
-  const colors = armColors(figures.map((f) => f.curves));
+  // Unchecked arms keep their colour, so a line comes back the colour it left;
+  // an arm is one colour in every population ("Nivolumab, LAG-3 ..." is Nivolumab).
+  const colors = armColors(figures.map((f) => f.curves.map((c) => ({ ...c, arm_name: splitArm(c.arm_name)[0] }))));
+  const axis = xAxisFor(figures.flatMap((f) => f.curves));
   const trials = new Set(figures.map((f) => f.nctId));
+  const endpoints = new Set(figures.map((f) => f.endpoint));
+  const caption = (figure: KmPanel) =>
+    [trials.size > 1 && figure.nctId, figure.title, endpoints.size > 1 && figure.endpoint].filter(Boolean).join(' · ');
 
   const toggleFigure = (key: string) =>
     setPicked((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : prev.length < MAX_FIGURES ? [...prev, key] : prev));
@@ -110,18 +125,21 @@ export function TurnKmChartView({ panels, initialPicked }: { panels: KmPanel[]; 
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      <KaplanMeierChart series={series} colors={colors} />
-      {/* The key, and the arm picker: one group per figure, in its line style. */}
-      <div className="mt-1 flex flex-col gap-2.5">
+      <div className={cn('grid gap-x-6 gap-y-5', figures.length > 1 && 'md:grid-cols-2', figures.length > 2 && 'xl:grid-cols-3')}>
         {figures.map((figure, i) => (
-          <fieldset key={figure.key} className="min-w-0">
+          <figure key={figure.key} className="min-w-0">
             {figures.length > 1 && (
-              <legend className="mb-1 flex items-center gap-2 text-[11.5px] text-(--brand-text-muted)">
-                <Swatch color="currentColor" dash={SERIES_DASH[i]} />
-                {figure.label}
-              </legend>
+              <figcaption className="mb-1 text-[12.5px] font-semibold text-(--brand-text)">{caption(figure)}</figcaption>
             )}
-            <div className="flex flex-wrap gap-x-5 gap-y-1.5 text-[12.5px] text-(--brand-text)">
+            <KaplanMeierChart
+              series={[series[i]]}
+              colors={colors}
+              axis={axis}
+              heightClassName={figures.length > 1 ? 'h-[300px]' : undefined}
+            />
+            {/* The key, and the arm picker. */}
+            <fieldset className="mt-1 flex min-w-0 flex-wrap gap-x-5 gap-y-1.5 text-[12.5px] text-(--brand-text)">
+              <legend className="sr-only">{figure.label}</legend>
               {figure.curves.map((curve) => (
                 <label key={curve.id} className="inline-flex cursor-pointer items-center gap-2">
                   <input
@@ -130,15 +148,17 @@ export function TurnKmChartView({ panels, initialPicked }: { panels: KmPanel[]; 
                     onChange={() => toggleArm(curve.id)}
                     className="h-3.5 w-3.5 accent-(--brand-primary)"
                   />
-                  <Swatch color={colors.get(curve.id)!} dash={SERIES_DASH[i]} />
-                  <span className={cn(hidden.has(curve.id) && 'text-(--brand-text-muted)')}>{curve.arm_name}</span>
+                  <Swatch color={colors.get(curve.id)!} />
+                  <span className={cn(hidden.has(curve.id) && 'text-(--brand-text-muted)')}>
+                    {figure.population ? splitArm(curve.arm_name)[0] : curve.arm_name}
+                  </span>
                   {curve.num_patients != null && (
                     <span className="tabular-nums text-(--brand-text-muted)">N={curve.num_patients}</span>
                   )}
                 </label>
               ))}
-            </div>
-          </fieldset>
+            </fieldset>
+          </figure>
         ))}
       </div>
       <p className="mt-1.5 font-mono text-[10px] tracking-[0.04em] text-(--brand-text-muted)">
@@ -151,11 +171,15 @@ export function TurnKmChartView({ panels, initialPicked }: { panels: KmPanel[]; 
 
 export function TurnKmChart({ outputs, answer }: { outputs: unknown[]; answer: string }) {
   const ids = kmCurveIds(outputs);
+  const ncts = curvesLineNcts(answer);
   const { data } = useQuery({
-    queryKey: ['km-curves-by-id', ids],
-    queryFn: () => kmCurvesApi.getByIds(ids),
-    enabled: ids.length > 0,
+    queryKey: ['km-curves-for-turn', ids, ncts],
+    queryFn: async () => {
+      const [read, named] = await Promise.all([kmCurvesApi.getByIds(ids), kmCurvesApi.getByNctIds(ncts)]);
+      return [...new Map([...read, ...named].map((row) => [row.id, row])).values()];
+    },
+    enabled: ids.length + ncts.length > 0,
   });
-  if (ids.length === 0 || !data) return null;
+  if (!data) return null;
   return <TurnKmChartView panels={panelsNamedIn(toKmPanels(data), answer)} />;
 }

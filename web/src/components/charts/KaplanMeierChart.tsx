@@ -57,6 +57,10 @@ interface KaplanMeierChartProps {
   series: KmSeries[];
   /** The key's colors, when arms can be hidden: recoloring from the visible arms alone would shift them. */
   colors?: Map<string, string>;
+  /** A time axis shared with charts beside this one, so their months line up. */
+  axis?: { max: number; ticks: number[] };
+  /** Height classes, for a smaller chart set beside others. */
+  heightClassName?: string;
 }
 
 // Line style per series, by position: the KM page's two endpoints, or up to four figures under an agent answer.
@@ -168,10 +172,16 @@ function KmTooltip({ active, payload, label, rows }: TooltipContentProps<ValueTy
   );
 }
 
-export default function KaplanMeierChart({ series, colors: keyColors }: KaplanMeierChartProps) {
+export default function KaplanMeierChart({
+  series,
+  colors: keyColors,
+  axis: sharedAxis,
+  heightClassName = 'h-[460px] sm:h-[560px]',
+}: KaplanMeierChartProps) {
   const curves = useMemo(() => series.flatMap((s) => s.curves), [series]);
   const data = useMemo(() => toWideSeries(curves), [curves]);
-  const axis = useMemo(() => xAxisFor(curves), [curves]);
+  const ownAxis = useMemo(() => xAxisFor(curves), [curves]);
+  const axis = sharedAxis ?? ownAxis;
   const colors = useMemo(() => keyColors ?? armColors(series.map((s) => s.curves)), [keyColors, series]);
   const drawn = series.map((s, i) => ({ ...s, dash: SERIES_DASH[i] })).filter((s) => s.curves.length);
   const tooltipRows = drawn.flatMap((s) => s.curves.map((c) => ({
@@ -189,7 +199,7 @@ export default function KaplanMeierChart({ series, colors: keyColors }: KaplanMe
   return (
     <div className="relative w-full">
       {/* Taller on wider screens so the plot keeps a readable aspect (~2:1) and still fits a laptop screen. */}
-      <div className="h-[460px] sm:h-[560px]">
+      <div className={heightClassName}>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 44, bottom: 32, left: 12 }}>
         <CartesianGrid stroke={GRID} strokeDasharray="3 3" />
