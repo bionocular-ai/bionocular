@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { KmCurveRow } from '@/lib/api';
-import { isSubgroupArm, kmCurveIds, panelsNamedIn, toKmPanels } from './km-panels';
+import { curvesLineNcts, isSubgroupArm, kmCurveIds, openingPanels, panelsNamedIn, splitArm, toKmPanels } from './km-panels';
 
 const curve = (
   id: string,
@@ -77,12 +77,24 @@ describe('toKmPanels', () => {
     expect(panels.map((p) => p.curves[0].id)).toEqual(['b', 'a']);
   });
 
-  it('leaves out subgroup curves when the trial has an overall-population curve', () => {
+  it('puts a trial\'s subgroup figures after its overall one, titled by population', () => {
     const panels = toKmPanels([
-      curve('a', 'Dabrafenib + trametinib', 'OS'),
-      curve('b', 'Dabrafenib + trametinib, elevated LDH', 'OS', { comparison_label: 'Fig 3A' }),
+      curve('b', 'Relatlimab + nivolumab, LAG-3 expression <1%', 'PFS', { comparison_label: 'Fig 3B' }),
+      curve('c', 'Nivolumab, LAG-3 expression <1%', 'PFS', { comparison_label: 'Fig 3B' }),
+      curve('a', 'Relatlimab + nivolumab', 'PFS', { comparison_label: 'Fig 1' }),
     ]);
-    expect(panels.flatMap((p) => p.curves.map((c) => c.id))).toEqual(['a']);
+    expect(panels.map((p) => p.title)).toEqual(['Overall', 'LAG-3 expression <1%']);
+    expect(panels[1].population).toBe('LAG-3 expression <1%');
+    expect(panels[1].label).not.toContain('Fig');
+  });
+
+  it('keeps the figure label for a figure whose arms are different subgroups', () => {
+    const panels = toKmPanels([
+      curve('a', 'Cobimetinib, progressed on vemurafenib', 'PFS', { comparison_label: 'Fig 4A' }),
+      curve('b', 'Cobimetinib, never received a BRAF inhibitor', 'PFS', { comparison_label: 'Fig 4A' }),
+    ]);
+    expect(panels[0].population).toBeNull();
+    expect(panels[0].title).toBe('Fig 4A');
   });
 
   it('keeps the subgroup curves of a trial that has no other curve', () => {
@@ -122,5 +134,36 @@ describe('panelsNamedIn', () => {
 
   it('draws nothing when the answer names only trials without a curve', () => {
     expect(panelsNamedIn(panels, 'RP1 + nivolumab (NCT03767348) has no curve in the database.')).toEqual([]);
+  });
+});
+
+describe('openingPanels', () => {
+  it('opens with the first figure and the other populations of its trial and endpoint', () => {
+    const panels = toKmPanels([
+      curve('a', 'Relatlimab + nivolumab', 'PFS', { nct_id: 'NCT03470922', comparison_label: 'Fig 1' }),
+      curve('b', 'Relatlimab + nivolumab, LAG-3 expression >=1%', 'PFS', { nct_id: 'NCT03470922', comparison_label: 'Fig 3A' }),
+      curve('c', 'Nivolumab + ipilimumab', 'OS', { nct_id: 'NCT09999999' }),
+    ]);
+    expect(openingPanels(panels, 4)).toEqual(panels.filter((p) => p.nctId === 'NCT03470922').map((p) => p.key));
+    expect(openingPanels(panels, 1)).toHaveLength(1);
+    expect(openingPanels([], 4)).toEqual([]);
+  });
+});
+
+describe('curvesLineNcts', () => {
+  it('reads the NCT ids on the Curves line only', () => {
+    const answer = 'Scope: NCT01844505 too.\n\n**Curves:** NCT03470922, NCT01844505.\n\nMore on NCT01721772.';
+    expect(curvesLineNcts(answer)).toEqual(['NCT03470922', 'NCT01844505']);
+  });
+
+  it('is empty without a Curves line', () => {
+    expect(curvesLineNcts('RELATIVITY-047 (NCT03470922) improved PFS.')).toEqual([]);
+  });
+});
+
+describe('splitArm', () => {
+  it('splits the arm from its subgroup qualifier', () => {
+    expect(splitArm('Nivolumab, LAG-3 expression <1%')).toEqual(['Nivolumab', 'LAG-3 expression <1%']);
+    expect(splitArm('Relatlimab + nivolumab')).toEqual(['Relatlimab + nivolumab', null]);
   });
 });

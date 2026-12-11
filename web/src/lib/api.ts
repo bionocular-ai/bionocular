@@ -1514,6 +1514,18 @@ export const kmCurvesApi = {
     return withPublicationOutcomes((data ?? []) as KmCurveRow[]);
   },
 
+  /** Full curves of these trials, for an agent answer that names trials whose curves the turn did not read. */
+  getByNctIds: async (nctIds: string[]): Promise<KmCurveRow[]> => {
+    if (nctIds.length === 0) return [];
+    const supabase = createClient();
+    const { data, error } = await supabase.from('km_curves').select('*').in('nct_id', nctIds);
+    if (error) {
+      console.error('[kmCurvesApi.getByNctIds] query failed:', error.message);
+      return [];
+    }
+    return withPublicationOutcomes((data ?? []) as KmCurveRow[]);
+  },
+
   /** NCT ids that have reconstructed curves for a cancer type, for cross-hub linking. */
   getNctIdsByCancerType: async (slug: string): Promise<string[]> => {
     const supabase = createClient();

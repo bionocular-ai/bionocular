@@ -59,6 +59,19 @@ describe('TurnKmChartView', () => {
     expect(html).not.toContain('Relatlimab + nivolumab');
   });
 
+  it('opens a trial\'s populations side by side, keying arms without the subgroup', () => {
+    const lag3 = (row: KmCurveRow, label: string): KmCurveRow => ({ ...row, comparison_label: label });
+    const panels = toKmPanels([
+      lag3(curve('a', 'Relatlimab + nivolumab', 'NCT03470922', 'P2'), 'Fig 1'),
+      lag3(curve('b', 'Relatlimab + nivolumab, LAG-3 expression <1%', 'NCT03470922', 'P2'), 'Fig 3B'),
+    ]);
+    const html = renderToStaticMarkup(<TurnKmChartView panels={panels} />);
+    expect(html).toContain('2 of 2 figures');
+    expect(html).toContain('>Overall · OS</figcaption>');
+    expect(html).toContain('>LAG-3 expression &lt;1% · OS</figcaption>');
+    expect(html).not.toMatch(/<span[^>]*>Relatlimab \+ nivolumab, LAG-3/);
+  });
+
   it('says when the curves come from different trials', () => {
     const panels = toKmPanels([
       curve('a', 'Nivolumab + ipilimumab', 'NCT01844505', 'P1'),
