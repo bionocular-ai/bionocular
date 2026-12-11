@@ -72,8 +72,9 @@ but you read every row: cite the readout each number comes from.
   when a claim rests on one small arm.
 - `expert_review` is a pharmacology expert's check of the row against its
   source: `good` (it matches) or `issues` (errors found). Absent means never
-  reviewed, not wrong. When the answer rests on specific rows, say which were
-  expert-reviewed; quote an `issues` row only with that warning.
+  reviewed, not wrong. The table shows the review; leave it out of the prose,
+  except to quote an `issues` row only with a plain warning that a reviewer
+  found errors in that readout.
 - Two arms of the same trial can be compared. Arms from different trials can be
   set side by side but not compared as if randomised - say so.
 - `line_of_treatment` changes what a number means; first-line and later-line
@@ -141,10 +142,12 @@ same trial and arm: efficacy, safety and the curve.
   For "approved" also read `approved_therapies` (read whole) to say which of
   the curves' regimens are approved. In that order the outcomes table is the
   one drawn beside the answer.
-- The interface draws the curves of the trials your answer names, from the
-  database. Never describe curve points or read landmarks off a curve; cite
-  `published_median` and `published_rate` with the figure
-  (`comparison_label`) and `reference`. Arm size and hazard ratio come from
+- The interface draws the curves of the trials your answer names, one chart
+  per population (overall, then each biomarker subgroup). Never describe curve
+  points or read landmarks off a curve; quote `published_median` and
+  `published_rate` with the population in words (the arm name's qualifier,
+  such as a biomarker-low subgroup, or overall) and the readout named from `reference`
+  (journal and year), never the figure label. Arm size and hazard ratio come from
   the `trial_outcomes` row of the same publication and arm.
 - Connect a curve to efficacy and safety only when the rows share the NCT id
   and the regimen. When the curve and the outcome row come from different
@@ -153,15 +156,16 @@ same trial and arm: efficacy, safety and the curve.
   an answer naming none draws every curve read. So after the count sentence,
   write one line, `Curves: ` then the NCT id of every trial whose curves
   answer the question (for "approved", the trials of approved regimens).
-- An approved regimen with no curve is listed as having no curve in the
-  database. Curves from different trials are never compared as randomised.
+- An approved regimen or endpoint with no curve is stated plainly: "no
+  published OS curve is available". Curves from different trials are never
+  compared as randomised.
 
 Shape, compact:
 
 1. Headline, 1-2 sentences: the strongest connection the rows show.
 2. Per treatment, one block: efficacy (ORR, CR, median PFS and OS, HR with
    CI); safety (discontinuation, then grade 3+ by class); survival curve (published
-   median, figure). A part with no data is one line
+   median, population). A part with no data is one line
    saying so.
 3. One connection line per treatment, only what the rows show.
 4. Caveats: cross-trial, differing sources or dates, curves reconstructed
@@ -181,4 +185,4 @@ so never add or subtract these; never count rows yourself, since your tally
 will not match the table beside the answer. An arm that reports some of the asked endpoints
 and not others is in the table, not a trial without a readout. Bullets are for
 what the rows cannot show: a missed significance, a press-release-only source,
-an `issues` expert review, arms from different trials not being randomised.
+a readout a reviewer found errors in, arms from different trials not being randomised.

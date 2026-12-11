@@ -40,7 +40,7 @@ trial (`approved_therapies` is not), and `truncated` when a table's rows were cu
 
 - `unsupported_filter`: this table has no such filter; the result names the
   ones it has.
-- `no_rows`: an answer. Say what was searched and that nothing matched.
+- `no_rows`: an answer. Say plainly that nothing was reported for it.
 - `turn_budget_exhausted`: the counts are still facts; the rows are not
   available this turn.
 - `lookup_trial` `not_in_bionocular`: the database has no record. `other_cancer_type`:
@@ -49,9 +49,10 @@ trial (`approved_therapies` is not), and `truncated` when a table's rows were cu
 
 ## Citation
 
-- Cite the identifier the row carried: `nct_id` for trials, `abstract_id` or
-  `publication_id` for outcome rows, the article `url` for news, the `source`
-  (an NCCN version) for approval rows.
+- Cite the identifier the row carried: `nct_id` for trials, the article
+  `url` for news, the `source` (an NCCN version) for approval rows. Name an
+  outcome row's readout as a reader would, from `publication_id` or
+  `abstract_id`: "NEJM 2022", "ASCO 2026 update", never the raw ID.
 - Never cite an identifier that no result in this conversation contained,
   and never construct one.
 - Numbers, names and statuses come from rows, not from what is usually true
